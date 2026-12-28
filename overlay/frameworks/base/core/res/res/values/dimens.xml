@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Stock SM-M105M values: the status bar has to cover the 27dp notch -->
+    <dimen name="status_bar_height_portrait">54px</dimen>
+    <dimen name="status_bar_height_landscape">24dp</dimen>
+</resources>

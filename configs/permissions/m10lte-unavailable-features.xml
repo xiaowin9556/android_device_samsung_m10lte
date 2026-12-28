@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- universal7870-common declares these for the whole Exynos 7870 family. The
+     SM-M105M has none of them: they are missing from /vendor/etc/permissions of
+     the stock firmware, and the stock sensors HAL only drives an accelerometer,
+     a proximity sensor and a SAR grip sensor. -->
+<permissions>
+    <unavailable-feature name="android.hardware.camera.capability.manual_post_processing" />
+    <unavailable-feature name="android.hardware.camera.capability.manual_sensor" />
+    <unavailable-feature name="android.hardware.camera.capability.raw" />
+    <unavailable-feature name="android.hardware.camera.level.full" />
+    <unavailable-feature name="android.hardware.ethernet" />
+    <unavailable-feature name="android.hardware.fingerprint" />
+    <unavailable-feature name="android.hardware.sensor.compass" />
+    <unavailable-feature name="android.hardware.sensor.gyroscope" />
+    <unavailable-feature name="android.hardware.sensor.light" />
+    <unavailable-feature name="android.hardware.sensor.stepcounter" />
+    <unavailable-feature name="android.hardware.sensor.stepdetector" />
+    <unavailable-feature name="android.hardware.telephony.cdma" />
+    <unavailable-feature name="android.hardware.wifi.passpoint" />
+    <unavailable-feature name="com.nxp.mifare" />
+</permissions>

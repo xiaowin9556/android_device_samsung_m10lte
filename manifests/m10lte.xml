@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+     Local manifest for LineageOS 22.2 on the SM-M105M.
+     Copy to .repo/local_manifests/m10lte.xml
+
+     device/samsung/m10lte and vendor/samsung/m10lte are not listed: put your own
+     copies there. The vendor tree is generated with extract-files.sh.
+
+     The branches are the ones used by the a6lte build that this tree was checked
+     against. HEADs on 2026-12-28 are in the comments, to reproduce the analysis.
+-->
+<manifest>
+    <remote fetch="https://github.com/samsungexynos7870" name="exynos7870" />
+
+    <!-- 488d816c27764b2ddb33d045b4b13a10e53b8486 -->
+    <project name="android_device_samsung_universal7870-common" path="device/samsung/universal7870-common" remote="exynos7870" revision="lineage-22.2" />
+    <!-- b2cfe5a2bad56500d9facd393477294df50217c4 -->
+    <project name="android_vendor_samsung_universal7870-common" path="vendor/samsung/universal7870-common" remote="exynos7870" revision="lineage-22.2" />
+    <!-- 9eed5a744b5f057f34d0610d59b3f026d9340318 -->
+    <project name="android_vendor_samsung_universal7870-common-patches" path="vendor/samsung/universal7870-common-patches" remote="exynos7870" revision="lineage-22.2-bpf" />
+
+    <!-- 8c235c38d24e1d677ffdbc93ec37f0a374c11a70, GPL-2.0 -->
+    <project name="android_kernel_samsung_exynos7870" path="kernel/samsung/exynos7870" remote="exynos7870" revision="lineage-22.2" />
+
+    <!-- ef3178cb862f436e45967ac8b9c873a93e3cb2ff -->
+    <project name="android_hardware_samsung_slsi-linaro_config" path="hardware/samsung_slsi-linaro/config" remote="exynos7870" revision="lineage-22.2" />
+    <!-- c0f006ba511ed7847fb773bc0f1d967b0e51159e -->
+    <project name="android_hardware_samsung_slsi-linaro_graphics" path="hardware/samsung_slsi-linaro/graphics" remote="exynos7870" revision="lineage-22.2" />
+    <!-- b0a9aead90b8a2895e740b8a068a56681a9c6e98 -->
+    <project name="android_hardware_samsung_slsi-linaro_exynos" path="hardware/samsung_slsi-linaro/exynos" remote="exynos7870" revision="lineage-22.2" />
+    <!-- 11a00dcda9e19b5445c6f2af468c8036288703bd -->
+    <project name="android_hardware_samsung_slsi-linaro_openmax" path="hardware/samsung_slsi-linaro/openmax" remote="exynos7870" revision="lineage-22.2" />
+    <!-- dd2f9115c2fcb8767a9766da898f06b657872997 -->
+    <project name="android_hardware_samsung_slsi-linaro_exynos5" path="hardware/samsung_slsi-linaro/exynos5" remote="exynos7870" revision="lineage-22.2" />
+    <!-- ab0d6bbe73f08245f8f139712411e2bdb84edc8f -->
+    <project name="android_hardware_samsung_slsi-linaro_exynos7870" path="hardware/samsung_slsi-linaro/exynos7870" remote="exynos7870" revision="lineage-22.2" />
+
+    <!-- a218c88020fe6bba47d7f26dc112eaf91478b2c0 -->
+    <project name="android_hardware_samsung" path="hardware/samsung" remote="exynos7870" revision="lineage-22.2" />
+
+    <project name="LineageOS/android_device_samsung_slsi_sepolicy" path="device/samsung_slsi/sepolicy" remote="github" revision="lineage-22.2" />
+    <project name="LineageOS/android_packages_resources_devicesettings" path="packages/resources/devicesettings" remote="github" revision="lineage-22.2" />
+</manifest>

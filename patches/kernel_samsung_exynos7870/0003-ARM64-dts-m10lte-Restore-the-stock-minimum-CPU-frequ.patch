@@ -1,0 +1,42 @@
+From ad4e819c37834e0d57dea824c32a7088edbbb48a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 22:34:51 +0000
+Subject: [PATCH 3/3] ARM64: dts: m10lte: Restore the stock minimum CPU
+ frequency
+
+exynos7870.dtsi lets both clusters go down to index 16. The device tree
+in the stock M10 boot image stops at index 14 (546 MHz). Those two lower steps have
+never been validated on this board, so keep the stock limit.
+
+With this change the five M10 blobs match the ones in the stock
+SM-M105M firmware, apart from phandle numbering.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GGaQXhxBHZvgFCTkk941iX
+---
+ arch/arm64/boot/dts/exynos7870-m10lte_common.dtsi | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/exynos7870-m10lte_common.dtsi b/arch/arm64/boot/dts/exynos7870-m10lte_common.dtsi
+index 745bc32..999732b 100755
+--- a/arch/arm64/boot/dts/exynos7870-m10lte_common.dtsi
++++ b/arch/arm64/boot/dts/exynos7870-m10lte_common.dtsi
+@@ -42,6 +42,15 @@
+ 		linux,initrd-end = <0x420FFFFF>;
+ 	};
+ 
++	/*
++	 * The stock M10 device tree (M105MUBSACWB1, M105GDXSACWA1) stops at
++	 * index 14, 546 MHz. exynos7870.dtsi allows two lower steps.
++	 */
++	cpufreq {
++		cl0_min_support_idx = <14>;
++		cl1_min_support_idx = <14>;
++	};
++
+ 	fixed-rate-clocks {
+ 		oscclk {
+ 			compatible = "samsung,exynos7870-oscclk";
+-- 
+2.43.0
+

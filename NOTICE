@@ -1,0 +1,10 @@
+Device tree for the Samsung Galaxy M10 (SM-M105M)
+Copyright (C) 2026 The LineageOS Project
+
+Based on android_device_samsung_a6lte, branch lineage-22.2
+https://github.com/samsungexynos7870/android_device_samsung_a6lte
+Copyright (C) 2014-2026 The CyanogenMod and LineageOS Projects
+
+- Everything: Apache License 2.0 (LICENSE), except:
+- init/init_m10lte.cpp: BSD-3-Clause, see its header
+- patches/kernel_samsung_exynos7870: GPL-2.0, like the kernel

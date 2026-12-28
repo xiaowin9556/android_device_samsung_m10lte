@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Unless stated otherwise the values come from the framework-res overlay in
+     /vendor/overlay of the stock SM-M105M firmware (M105MUBSACWB1). -->
+<resources>
+    <!-- Display cutout: Infinity-V notch -->
+    <string translatable="false" name="config_mainBuiltInDisplayCutout">
+        M 0,0
+        H 67
+        L 0,27
+        L -67,0
+        Z
+        @dp
+    </string>
+    <bool name="config_fillMainBuiltInDisplayCutout">false</bool>
+
+    <!-- Backlight. The device has no light sensor. -->
+    <bool name="config_automatic_brightness_available">false</bool>
+    <bool name="config_allowAutoBrightnessWhileDozing">false</bool>
+    <integer name="config_screenBrightnessSettingMinimum">2</integer>
+    <integer name="config_screenBrightnessSettingDefault">128</integer>
+    <integer name="config_screenBrightnessSettingMaximum">255</integer>
+    <integer name="config_screenBrightnessDim">12</integer>
+    <integer name="config_screenBrightnessDark">2</integer>
+
+    <!-- The sec_incell_ts touch driver has no aot_enable command -->
+    <bool name="config_supportDoubleTapWake">false</bool>
+
+    <!-- There are no hardware navigation keys -->
+    <bool name="config_showNavigationBar">true</bool>
+</resources>

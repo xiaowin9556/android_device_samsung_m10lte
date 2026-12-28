@@ -1,0 +1,35 @@
+# Unpinned blobs from m10lteub-user 10 QP1A.190711.020 M105MUBSACWB1 release-keys (SM-M105M)
+
+# Audio - mixer and TFA9896 gains
+vendor/etc/mixer_gains.xml
+vendor/etc/mixer_paths.xml
+
+# Bluetooth - firmware
+vendor/firmware/bcm43436B0.hcd
+
+# Camera - firmware and sensor tuning (S5K3L2 rear, S5K5E9 front)
+vendor/firmware/fimc_is_lib.bin
+vendor/firmware/setfile_3l2.bin
+vendor/firmware/setfile_5e9.bin
+vendor/firmware/setfile_5e9_front.bin
+
+# Camera - HAL, loaded by the camera wrapper of universal7870-common. No deps:
+# they include libhwjpeg and libGrallocWrapper, which are Android.mk modules that
+# Soong cannot see. universal7870-common already installs them.
+vendor/lib/hw/camera.exynos7870.so:vendor/lib/hw/camera.vendor.exynos7870.so;FIX_SONAME;DISABLE_DEPS
+vendor/lib/libexynoscamera.so;DISABLE_DEPS
+vendor/lib/libexynoscamera3.so;DISABLE_DEPS
+vendor/lib/libhwjpeg.so:vendor/lib/libhwjpeg_m10lte.so;FIX_SONAME;DISABLE_DEPS
+vendor/lib/libstainkiller.so
+vendor/lib/libuniplugin.so
+
+# Sensors - LIS2DS accelerometer, GP2AP110S proximity, TC3XXK grip
+vendor/lib/hw/sensors.universal7870.so
+
+# Wi-Fi - BCM43436L firmware and calibration
+vendor/etc/wifi/bcmdhd_apsta.bin_36
+vendor/etc/wifi/bcmdhd_clm.blob
+vendor/etc/wifi/bcmdhd_mfg.bin_36
+vendor/etc/wifi/bcmdhd_sta.bin_36
+vendor/etc/wifi/indoorchannel.info
+vendor/etc/wifi/nvram.txt_36

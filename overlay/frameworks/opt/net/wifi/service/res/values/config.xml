@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- The BCM43436L is a 2.4 GHz only chip -->
+    <bool translatable="false" name="config_wifi5ghzSupport">false</bool>
+</resources>

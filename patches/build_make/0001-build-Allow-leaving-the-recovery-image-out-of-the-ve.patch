@@ -1,0 +1,60 @@
+From a5487539bcd3394a90a83864ccba821ecd5090c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 22:44:14 +0000
+Subject: [PATCH] build: Allow leaving the recovery image out of the vendor
+ image
+
+Non-A/B builds always store a copy of the recovery (or a patch to create
+it from boot.img) in the vendor image. On an SM-M105M this is 30 MB of a
+240 MB partition, and the image no longer fits.
+
+BOARD_EXCLUDE_RECOVERY_FROM_VENDOR := true skips it. The recovery is
+still built and has to be installed separately.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GGaQXhxBHZvgFCTkk941iX
+---
+ core/Makefile                | 5 ++++-
+ tools/releasetools/common.py | 3 +++
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/core/Makefile b/core/Makefile
+index 025f383..4f09276 100644
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -3737,7 +3737,7 @@ $(RECOVERY_FROM_BOOT_PATCH): \
+ 	@echo "Construct recovery from boot"
+ 	mkdir -p $(dir $@)
+ 	$(PRIVATE_DIFF_TOOL) $(firstword $(INSTALLED_BOOTIMAGE_TARGET)) $(INSTALLED_RECOVERYIMAGE_TARGET) $@
+-else # $(BOARD_USES_FULL_RECOVERY_IMAGE) == true
++else ifneq ($(BOARD_EXCLUDE_RECOVERY_FROM_VENDOR),true) # $(BOARD_USES_FULL_RECOVERY_IMAGE) == true
+ RECOVERY_FROM_BOOT_PATCH := $(INSTALLED_RECOVERYIMAGE_TARGET)
+ endif # BOARD_USES_FULL_RECOVERY_IMAGE
+ endif # INSTALLED_RECOVERYIMAGE_TARGET
+@@ -6095,6 +6095,9 @@ endif
+ ifeq ($(BOARD_USES_FULL_RECOVERY_IMAGE),true)
+ 	$(hide) echo "full_recovery_image=true" >> $@
+ endif
++ifeq ($(BOARD_EXCLUDE_RECOVERY_FROM_VENDOR),true)
++	$(hide) echo "exclude_recovery_from_vendor=true" >> $@
++endif
+ ifdef BUILDING_VENDOR_IMAGE
+ 	$(hide) echo "board_builds_vendorimage=true" >> $@
+ endif
+diff --git a/tools/releasetools/common.py b/tools/releasetools/common.py
+index cf37b5c..6ba690a 100644
+--- a/tools/releasetools/common.py
++++ b/tools/releasetools/common.py
+@@ -3853,6 +3853,9 @@ def MakeRecoveryPatch(input_dir, output_sink, recovery_img, boot_img,
+   if info_dict is None:
+     info_dict = OPTIONS.info_dict
+ 
++  if info_dict.get("exclude_recovery_from_vendor") == "true":
++    return
++
+   full_recovery_image = info_dict.get("full_recovery_image") == "true"
+   board_uses_vendorimage = info_dict.get("board_uses_vendorimage") == "true"
+   board_builds_vendorimage =  info_dict.get("board_builds_vendorimage") == "true"
+-- 
+2.43.0
+

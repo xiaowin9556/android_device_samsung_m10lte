@@ -1,0 +1,2 @@
+# The generic /class/rfkill entry does not match the real path of the node.
+genfscon sysfs /devices/bluetooth/rfkill/rfkill0/state u:object_r:sysfs_bluetooth_writable:s0
