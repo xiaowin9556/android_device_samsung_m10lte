@@ -2,7 +2,7 @@
 
 > **Status: never booted on a device, and the full ROM was never built.** It was checked part by
 > part against the M105MUBSACWB1 firmware and a published LineageOS 22.2 build for the a6lte. See
-> [docs/04-validacao.md](docs/04-validacao.md).
+> [docs/04-validation.md](docs/04-validation.md).
 
 | | |
 |---|---|
@@ -39,14 +39,14 @@
 - `/data` is **not encrypted**.
 - Unlocking the bootloader wipes the device and permanently trips Knox.
 
-## Documentation (in Brazilian Portuguese)
+## Documentation
 
 | File | Contents |
 |---|---|
-| [docs/01-relatorio-tecnico.md](docs/01-relatorio-tecnico.md) | Firmware, hardware, repositories and licences |
-| [docs/02-compilacao.md](docs/02-compilacao.md) | Build guide |
-| [docs/03-incompatibilidades.md](docs/03-incompatibilidades.md) | Known problems and risks |
-| [docs/04-validacao.md](docs/04-validacao.md) | Tests done, what is missing, on-device checklist |
+| [docs/01-technical-report.md](docs/01-technical-report.md) | Firmware, hardware, repositories and licences |
+| [docs/02-building.md](docs/02-building.md) | Build guide |
+| [docs/03-incompatibilities.md](docs/03-incompatibilities.md) | Known problems and risks |
+| [docs/04-validation.md](docs/04-validation.md) | Tests done, what is missing, on-device checklist |
 
 ## Tools
 

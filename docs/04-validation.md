@@ -1,0 +1,88 @@
+# 4. Validation
+
+**Nothing was booted on a real device.** Building, or passing these tests, does not prove that it works.
+
+## 4.1 What was tested
+
+| # | Test | Result |
+|---|---|---|
+| 1 | SHA-1 and MD5 of the M105MUBSACWB1 firmware | ✅ match |
+| 2 | M105M `dt.img`, kernel config and ramdisk against the M105G | ✅ identical |
+| 3 | `samsung_bootimg.py` unpacks and repacks the stock boot image | ✅ identical DTBH. The header differs in 2 bytes (`second_addr`, unused), and the 528-byte trailer, possibly a signature, cannot be reproduced |
+| 4 | LOS 22.2 kernel (Image + DTBs) with the patches | ✅ builds (GCC 4.9) |
+| 5 | The 5 built DTBs against the stock ones | ✅ same content (ignoring `phandle`) |
+| 6 | `patches/apply.sh` | ✅ applies, and a second run changes nothing |
+| 7 | Makefiles expanded with GNU make and the real common tree | ✅ no missing file or duplicate destination |
+| 8 | `extract-files.sh` with the real firmware | ✅ 20 files; only the 3 camera ones change dependencies |
+| 9 | Symbols of the 7 `.so` blobs against real LOS 22.2 libraries | ✅ none unresolved |
+| 10 | M105M audio against LOS 22.2 | ✅ with a caveat: 26 symbols come from libraries built from source; I checked the names in the code |
+| 11 | The family's RIL against LOS 22.2 | ✅ symbols resolve (does not prove that it talks to the modem) |
+| 12 | Vendor size: simulated in a 240 MiB ext4 | ✅ 9.8 MB free, only with the recovery patch |
+| 13 | System size: measured in the a6lte build | ✅ ~2.10 GB of 2.57 GB |
+| 14 | Overlay against the LOS 22.2 `framework-res.apk` | ✅ 14 resources, all exist |
+| 15 | `init_m10lte.cpp`, XML, JSON, shell | ✅ syntax |
+| 16 | Validator: M105M images | ✅ accepts them |
+| 17 | Validator: a6lte images | ✅ rejects them |
+| 18 | TWRP 12.1: `recoveryimage` | ✅ builds; 28.6 MB of 39.8 MB |
+| 19 | TWRP: `dt.img` against the stock recovery's | ✅ byte-identical |
+| 20 | TWRP: ramdisk unpacked and checked | ✅ fstab, init, adbd, MTP in the kernel, f2fs/ext4/exFAT tools present. Only `keystore_cli_v2`, not used here, has missing libraries |
+
+## 4.2 What was NOT tested
+
+- **A full LineageOS build.** It needs ~300 GB; this environment had less than 20 GB free. Soong, SELinux
+  (`neverallow`) or VINTF errors may show up.
+- Everything that depends on the device: boot, display, touch, modem, camera, audio, Wi-Fi, power use.
+
+Defects found by the tests and already fixed:
+
+| Defect | Fix |
+|---|---|
+| The vendor did not fit the partition | `build/make` patch |
+| LOS `libhwjpeg` lacks `ExynosJpegEncoder::setOutBuf(int,int,int)`: the camera would not load | the M105M `libhwjpeg` under another name |
+| The open source camera HAL does not know the S5K5E9 | M105M HAL |
+| The kernel did not build with `O=` | patch 0001 |
+| TWRP: the kernel allowed the CPU at 343 MHz; stock stops at 546 | DTS patch |
+| TWRP: the default `init.rc` replaced the USB IDs with Google's | IDs written on every mode switch |
+| TWRP: `Can't read seed configuration` when merging the config | rule in `build/tasks/dt_image.mk` |
+
+`samsung_bootimg.py` and `dt_image.mk` are in the
+[TWRP repository](https://github.com/zanfss0/android_device_samsung_m10lte-recovery/tree/twrp-12.1).
+
+## 4.3 Checking an image for the SM-M105M
+
+`tools/validate_m105m.py` only reads files; it never flashes anything.
+
+```bash
+python3 tools/validate_m105m.py boot|recovery|system|vendor <raw image>
+```
+
+It checks the size against the PIT, header addresses, DTBH v2, chip/board IDs, coverage of every hardware
+revision, the model in the device tree, and the codename. Any `FAIL` = **do not flash**.
+
+**The validator cannot tell the M105M from the M105G/F**, because they describe the same hardware.
+
+## 4.4 Checking the blobs after a full build
+
+```bash
+O=out/target/product/m10lte
+python3 device/samsung/m10lte/tools/elfdeps.py \
+  $O/vendor/lib/libexynoscamera*.so $O/vendor/lib/hw/camera.vendor.exynos7870.so \
+  $O/vendor/lib/hw/{sensors.universal7870,audio.primary.exynos7870}.so \
+  -d $O/vendor/lib -d $O/system/lib -d $O/system/lib/bootstrap \
+  -d $O/apex/com.android.runtime/lib/bionic
+```
+
+## 4.5 On-device checklist
+
+Only by your own explicit decision, knowing that unlocking **wipes everything and trips Knox**. Have the full
+firmware and Odin ready to go back.
+
+1. Check in *About phone*: model SM-M105M and a bootloader with binary 10.
+2. TWRP: test display, touch, ADB, MTP, microSD. Stop here if anything fails.
+3. **Back up EFS, CPEFS, BOOT, RECOVERY, SYSTEM and VENDOR, and copy them to a PC.** EFS holds the IMEI.
+4. LOS: first boot to the home screen. If it hangs, reboot to recovery and collect `/proc/last_kmsg` or
+   `/sys/fs/pstore`.
+5. Collect `adb logcat -b all`, `dmesg`, `adb shell lshal`, `adb shell dumpsys SurfaceFlinger`.
+6. In this order: IMEI and a call on both SIMs, mobile data, Wi-Fi, Bluetooth, speaker and microphone,
+   cameras, sensors, GPS, overnight suspend.
+7. Only then work on SELinux: `adb shell getenforce` and `dmesg | grep avc`.
