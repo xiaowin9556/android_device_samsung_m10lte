@@ -34,6 +34,10 @@ setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}"
 write_headers
 
 write_makefiles "${MY_DIR}/proprietary-files.txt" true
+# Optional: extract-files.sh --m105f
+if [ -f "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/lib/hw/sensors.m10ltedd.so" ]; then
+    write_makefiles "${MY_DIR}/proprietary-files_m10ltedd.txt" true
+fi
 
 # Finish
 write_footers

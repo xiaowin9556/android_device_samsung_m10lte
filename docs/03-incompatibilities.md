@@ -2,6 +2,14 @@
 
 Severity: 🔴 prevents use, 🟠 lost feature, 🟡 caution.
 
+## Models
+
+| | Problem | Handling |
+|---|---|---|
+| 🔴 | The SM-M105F has another board description and no grip sensor | Separate build, `lineage_m10ltedd`. Do not flash the boot image of one build on the other |
+| 🔴 | The installer cannot tell the two builds apart: the device is always `m10lte` | Check with `tools/validate_m10.py` before flashing |
+| 🟠 | The SM-M105Y firmware could not be examined | Treated like the SM-M105G (**hypothesis**). Check with `tools/identify_firmware.py` |
+
 ## Partitions
 
 | | Problem | Handling |
@@ -33,7 +41,7 @@ Severity: 🔴 prevents use, 🟠 lost feature, 🟡 caution.
 
 | | Area | Status |
 |---|---|---|
-| 🔴/🟠 | **Modem** | 64-bit RIL from the SM-J720F. Its symbols resolve, but it was **never tested with the SM-M105M modem**. This is the biggest functional risk. The M105M's own RIL (32-bit) has 7 symbols missing in LOS and would need adapting |
+| 🔴/🟠 | **Modem** | 64-bit RIL from the SM-J720F. Its symbols resolve, but it was **never tested with an M10 modem**. This is the biggest functional risk. The SM-M105M's own RIL (32-bit) has 7 symbols missing in LOS and would need adapting |
 | 🟠 | VoLTE / VoWiFi | Samsung's IMS does not exist in AOSP. **Do not expect it to work.** Calls depend on 2G/3G, which some carriers are shutting down |
 | 🟠 | Camera | M105M HAL with replaced dependencies. The symbols resolve; that it works is not proven |
 | 🟠 | Ultrawide camera | The stock device tree declares it with camera ID 52, not a consecutive number. Its driver config and tuning file are included, but AOSP camera apps may not list it (**hypothesis**) |
@@ -41,7 +49,7 @@ Severity: 🔴 prevents use, 🟠 lost feature, 🟡 caution.
 | 🟠 | Single SIM | The device is always treated as dual SIM. The kernel does not report the count |
 | 🟡 | GPU | Mali r28 driver from the family, against the stock r29 |
 | 🟡 | Audio | M105M HAL. `libaudior7870` and `libalsa7870` are rebuilt from source |
-| 🟡 | GPS | A600F binaries; the M105M `gpsd` is different |
+| 🟡 | GPS | A600F binaries; the M10 `gpsd` is different, also between models |
 | 🟡 | Bluetooth | SCO over I2S follows the A6 (**hypothesis**). Affects voice on Bluetooth headsets |
 | 🟠 | Netflix HD, banking apps, Google Pay | Probably Widevine L3, and an unlocked bootloader (**hypothesis**) |
 

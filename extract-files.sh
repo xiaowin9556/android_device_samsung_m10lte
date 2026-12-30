@@ -5,9 +5,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# Usage: ./extract-files.sh <dir with vendor/ of the SM-M105M firmware>
-# Without a directory the files are pulled from a device over adb. The device
-# must then run the stock M105MUBSACWB1 firmware.
+# Usage: ./extract-files.sh [--m105f <dir with vendor/ of the SM-M105F firmware>]
+#                           <dir with vendor/ of the SM-M105M or SM-M105G firmware>
+# Without the last directory the files are pulled from a device over adb. The
+# device must then be an SM-M105M or SM-M105G with the stock firmware.
 
 set -e
 
@@ -57,6 +58,7 @@ function blob_fixup_dry() {
 CLEAN_VENDOR=true
 
 KANG=
+M105F_SRC=
 SECTION=
 SRC=
 
@@ -67,6 +69,10 @@ while [ "${#}" -gt 0 ]; do
             ;;
         -k | --kang )
             KANG="--kang"
+            ;;
+        --m105f )
+            M105F_SRC="${2}"
+            shift
             ;;
         -s | --section )
             SECTION="${2}"
@@ -88,5 +94,11 @@ fi
 setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}" false "${CLEAN_VENDOR}"
 
 extract "${MY_DIR}/proprietary-files.txt" "${SRC}" "${KANG}" --section "${SECTION}"
+if [ -n "${M105F_SRC}" ]; then
+    # extract_utils.sh keeps using the first source otherwise
+    # shellcheck disable=SC2034
+    EXTRACT_STATE=-1
+    extract "${MY_DIR}/proprietary-files_m10ltedd.txt" "${M105F_SRC}" "${KANG}" --section "${SECTION}"
+fi
 
 "${MY_DIR}/setup-makefiles.sh"

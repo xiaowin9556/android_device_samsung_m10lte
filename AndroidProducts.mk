@@ -5,4 +5,5 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_m10lte.mk
+    $(LOCAL_DIR)/lineage_m10lte.mk \
+    $(LOCAL_DIR)/lineage_m10ltedd.mk

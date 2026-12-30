@@ -50,8 +50,58 @@ static void property_override(const std::string& name, const std::string& value)
     }
 }
 
+struct Variant {
+    const char* bootloader;  // prefix of ro.bootloader
+    const char* model;
+    const char* name;         // empty: unknown, keep the value of the build
+    const char* incremental;  // stock build used for the fingerprint
+};
+
 /*
- * Dual SIM, like the SM-M105M/DS. This cannot be probed here: the M10 kernel is
+ * Values of the latest stock firmware of each model. The first match wins.
+ * No SM-M105Y firmware could be examined, so only its model is set.
+ */
+static const Variant kVariants[] = {
+    {"M105F", "SM-M105F", "m10ltedd", "M105FDDS5CWA1"},
+    {"M105GP", "SM-M105G", "m10lteser", "M105GPUSACVJ1"},
+    {"M105G", "SM-M105G", "m10ltedx", "M105GDXSACWA1"},
+    {"M105M", "SM-M105M", "m10lteub", "M105MUBSACWB1"},
+    {"M105Y", "SM-M105Y", "", ""},
+};
+
+static void product_override(const std::string& prop, const std::string& value)
+{
+    property_override("ro.product." + prop, value);
+    for (const char* part : {"odm", "product", "system", "system_ext", "vendor"}) {
+        property_override(std::string("ro.product.") + part + "." + prop, value);
+    }
+}
+
+static void set_variant(const Variant& variant)
+{
+    const std::string name = variant.name;
+    const std::string incremental = variant.incremental;
+
+    product_override("model", variant.model);
+    if (name.empty()) {
+        LOG(WARNING) << variant.model << " is supported by assumption only";
+        return;
+    }
+    product_override("name", name);
+
+    const std::string release = "10 QP1A.190711.020 " + incremental;
+    property_override("ro.build.description", name + "-user " + release + " release-keys");
+
+    const std::string fingerprint =
+            "samsung/" + name + "/m10lte:10/QP1A.190711.020/" + incremental + ":user/release-keys";
+    property_override("ro.build.fingerprint", fingerprint);
+    for (const char* part : {"bootimage", "odm", "product", "system", "system_ext", "vendor"}) {
+        property_override(std::string("ro.") + part + ".build.fingerprint", fingerprint);
+    }
+}
+
+/*
+ * Dual SIM, like the /DS models. This cannot be probed here: the M10 kernel is
  * built without CONFIG_GPIO_DS_DETECT, so there is no /proc/simslot_count, and
  * /efs/factory.prop is not mounted yet.
  */
@@ -67,12 +117,24 @@ void vendor_load_properties()
 {
     const std::string bootloader = GetProperty("ro.bootloader", "");
 
+    bool found = false;
+    for (const Variant& variant : kVariants) {
+        if (bootloader.find(variant.bootloader) == 0) {
+            set_variant(variant);
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        LOG(ERROR) << "Bootloader " << bootloader << " is not from a known Galaxy M10";
+    }
+
     /*
-     * Model, name and fingerprint are those of the SM-M105M and come from
-     * lineage_m10lte.mk. Other M10 variants are not supported by this tree.
+     * The SM-M105F has no grip sensor and has its own sensors HAL. If the blob
+     * is not in the vendor image, libhardware falls back to the default one.
      */
-    if (bootloader.find("M105M") != 0) {
-        LOG(ERROR) << "Bootloader " << bootloader << " is not from an SM-M105M";
+    if (bootloader.find("M105F") == 0) {
+        property_override("ro.hardware.sensors", "m10ltedd");
     }
 
     init_dsds();

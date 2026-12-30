@@ -1,31 +1,37 @@
-# LineageOS 22.2 for the Samsung Galaxy M10 (SM-M105M)
+# LineageOS 22.2 for the Samsung Galaxy M10
 
-Device tree to build LineageOS 22.2 (Android 15) for the **Samsung Galaxy M10, model SM-M105M**, codename
-**`m10lte`**. This is the Latin American model, sold in Brazil.
+Device tree to build LineageOS 22.2 (Android 15) for the **Samsung Galaxy M10**, codename **`m10lte`**.
+
+| Model | Build | Support |
+|---|---|---|
+| SM-M105M, SM-M105M/DS | `lineage_m10lte` | Checked against the stock firmware |
+| SM-M105G, SM-M105G/DS | `lineage_m10lte` | Checked against the stock firmware |
+| SM-M105F, SM-M105F/DS | **`lineage_m10ltedd`** | Checked against the stock firmware |
+| SM-M105Y, SM-M105Y/DS | `lineage_m10lte` | **Assumed.** Its firmware could not be downloaded: [check yours first](#sm-m105y) |
 
 > ⚠️ **Work in progress. Never booted on a device, and the full ROM was never built.**
 > The parts were checked one by one against the stock firmware and a published LineageOS 22.2 build for
 > the Galaxy A6. There is no ROM to download here. See [docs/04-validation.md](docs/04-validation.md).
 
 **Contents:** [Specifications](#device-specifications) · [Status](#status) ·
-[What a device tree is](#what-is-in-this-repository) · [Usage](#usage) ·
+[Supported models](#supported-models) ·
+[Usage](#usage) ·
 [Risks](#main-known-risks) · [Documentation](#documentation) · [Licence](#origin-and-licence)
 
 ## Device specifications
 
-**Src** tells where each value comes from: **F** = read from the SM-M105M firmware or its kernel,
+**Src** tells where each value comes from: **F** = read from the stock firmware or its kernel,
 **P** = published specifications [1][2], not checked by me on a device.
 
 ### General
 
 | Feature | Specification | Src |
 |---|---|---|
-| Model / codename | SM-M105M / `m10lte` (product `m10lteub`) | F |
+| Codename | `m10lte` on every model | F |
 | Announced | 28 January 2019 (India) [1] | P |
 | Dimensions / weight | 155.6 × 75.6 × 7.7 mm / 163 g | P |
 | Launch Android version | 8.1 Oreo | F, P |
 | Last stock Android version | 10 (One UI) | F |
-| Firmware used here | `M105MUBSACWB1`, February 2023 patch level | F |
 
 ### Hardware
 
@@ -34,14 +40,14 @@ Device tree to build LineageOS 22.2 (Android 15) for the **Samsung Galaxy M10, m
 | Chipset | Samsung Exynos 7870 (14 nm) | F, P |
 | CPU | 8 × Arm Cortex-A53, up to 1.6 GHz | F, P |
 | GPU | Arm Mali-T830 MP1 | P |
-| RAM / storage | 2 GB / 16 GB or 3 GB / 32 GB, eMMC | P |
+| RAM / storage | 2 GB / 16 GB or 3 GB / 32 GB, eMMC, depending on the model | P |
 | microSD | Dedicated slot. 512 GB [1] or 1 TB [2] maximum: the sources disagree | P |
 | Display | 6.22", 720 × 1520 (19:9), 60 Hz, LCD, waterdrop notch | F (resolution, rate), P |
 | Density | 320 dpi | F |
 | Battery | 3400 mAh typical, not removable | F, P |
 | Charging / port | 5 W, micro USB 2.0 with OTG | P |
 | Audio | Codec COD3026, speaker amplifier TFA9896, 3.5 mm jack | F, P (jack) |
-| Sensors | Accelerometer, proximity, grip | F |
+| Sensors | Accelerometer, proximity, and grip except on the SM-M105F | F |
 | Not present | Fingerprint reader, NFC, gyroscope, compass, light sensor | F |
 
 ### Cameras
@@ -57,14 +63,24 @@ Device tree to build LineageOS 22.2 (Android 15) for the **Samsung Galaxy M10, m
 
 | Feature | Specification | Src |
 |---|---|---|
-| SIM | Dual nano-SIM (SM-M105M/DS) | P |
+| SIM | Dual nano-SIM on the /DS models | P |
 | 2G | GSM 850 / 900 / 1800 / 1900 | P |
-| 3G | UMTS 850 / 900 / 1700 / 1900 / 2100 | P |
-| 4G | LTE bands 1, 2, 3, 4, 5, 7, 8, 12, 17, 28 | P |
+| 3G and 4G | Depend on the model, see below | P |
 | Wi-Fi | 802.11 b/g/n, 2.4 GHz only (BCM43436) | F, P |
 | Bluetooth | 4.2 | P |
 | Location | GPS, GLONASS, BeiDou | P |
 | FM radio | Yes on the stock ROM. Not included in this tree | P |
+
+### Model differences
+
+| | SM-M105M/DS | SM-M105F/DS | SM-M105G/DS | SM-M105Y/DS | Src |
+|---|---|---|---|---|---|
+| Main markets | Latin America, Brazil | India, Pakistan | Middle East, Africa, South East Asia, Russia | Philippines | P |
+| RAM / storage | 2/16, 3/32 GB | 2/16, 3/32 GB | 2/16 GB | 2/16 GB | P |
+| 3G (UMTS) | 850, 900, 1700, 1900, 2100 | 850, 900, 2100 | 850, 900, 2100 | 850, 900, 1900, 2100 | P |
+| LTE FDD bands | 1, 2, 3, 4, 5, 7, 8, 12, 17, 28 | 1, 3, 5, 8, 20 | 1, 3, 5, 7, 8, 20 | 1, 3, 5, 7, 8, 28 | P |
+| LTE TDD bands | None listed | 38, 40, 41 | 38, 40, 41 | 38, 40, 41 | P |
+| Grip sensor | Yes | **No** | Yes | Unknown | F |
 
 ### Partitions that limit the ROM
 
@@ -74,10 +90,14 @@ Device tree to build LineageOS 22.2 (Android 15) for the **Samsung Galaxy M10, m
 | VENDOR | 240 MiB | Very tight: about 9.8 MB free in the simulation |
 | BOOT / RECOVERY | 32 MiB / 38 MiB | Enough |
 
-The device has no dynamic partitions and no A/B slots.
+These sizes are the same on the SM-M105M, SM-M105F and SM-M105G. There are no dynamic partitions and no A/B
+slots.
 
-Sources: [1] [Samsung Newsroom India](https://news.samsung.com/in/samsung-india-launches-galaxy-m-smartphones-inspired-by-millennials),
-[2] [Mais Celular, SM-M105M/DS](https://www.maiscelular.com.br/fichas-tecnicas/samsung/galaxy-m10/sm-m105mds-32gb/).
+Sources: [1] [Samsung Newsroom India](https://news.samsung.com/in/samsung-india-launches-galaxy-m-smartphones-inspired-by-millennials);
+[2] Mais Celular: [M105M](https://www.maiscelular.com.br/fichas-tecnicas/samsung/galaxy-m10/sm-m105mds-32gb/),
+[M105F](https://www.maiscelular.com.br/fichas-tecnicas/samsung/galaxy-m10/sm-m105fds-32gb/),
+[M105G](https://www.maiscelular.com.br/fichas-tecnicas/samsung/galaxy-m10/sm-m105gds/),
+[M105Y](https://www.maiscelular.com.br/fichas-tecnicas/samsung/galaxy-m10/sm-m105yds/).
 
 ## Status
 
@@ -85,10 +105,10 @@ Nothing has been tested on hardware, so **no feature is claimed to work**.
 
 | Part | What was checked | What is missing |
 |---|---|---|
-| Kernel (3.18.140, arm64) | Builds. Its device trees match the stock ones | Booting |
+| Kernel (3.18.140, arm64) | Both builds compile. Their device trees match the stock ones | Booting |
 | Device and vendor trees | Makefiles, overlays and blob libraries checked against LineageOS 22.2 | A full build (~300 GB of disk) |
 | Partition sizes | Measured or simulated | Real images |
-| Calls, mobile data | Library symbols resolve | A test with the SM-M105M modem |
+| Calls, mobile data | Library symbols resolve | A test with the modem of any M10 |
 | Cameras | Library symbols resolve | Everything else, including access to the ultrawide |
 | Display, touch, audio, Wi-Fi, Bluetooth, GPS | Configured from the firmware or the common tree | Testing on a device |
 
@@ -108,15 +128,54 @@ Main files:
 | Path | Purpose |
 |---|---|
 | `BoardConfig.mk` | Partition sizes, kernel, Wi-Fi, camera and audio options |
-| `device.mk`, `lineage_m10lte.mk` | Packages, features and product identity |
-| `proprietary-files.txt` | List of files taken from the firmware |
+| `device.mk`, `lineage_*.mk` | Packages, features and product identity |
+| `proprietary-files*.txt` | List of files taken from the firmware |
 | `configs/`, `overlay/`, `rootdir/`, `sepolicy/` | HAL manifest, framework settings, init scripts, SELinux rules |
 | `patches/` | Required changes to other projects |
 
-### Supported models
+## Supported models
 
-**SM-M105M only.** Kernel hardware description, sensors and cameras are identical on the SM-M105G, but its
-modem and GPS files differ. The SM-M105F and SM-M105Y were not compared. Other models log a warning from init.
+One device tree covers them all. At boot, [`init/init_m10lte.cpp`](init/init_m10lte.cpp) reads the model from the
+bootloader version and sets the model name, product name and fingerprint.
+
+| Compared with the SM-M105M | SM-M105G | SM-M105F |
+|---|---|---|
+| Hardware description (`dt.img`) | Identical | **Different:** no grip sensor |
+| Kernel configuration | Identical | Two options differ |
+| The 20 vendor files of this tree | Identical | 19 identical, **sensors HAL different** |
+| BOOT, RECOVERY, SYSTEM, VENDOR sizes | Identical | Identical |
+| Modem and GPS files | Different | Different |
+
+Modem and GPS files come from other Exynos 7870 phones, not from any M10 firmware, so that risk is the same for
+every model.
+
+### SM-M105F
+
+It needs its own build. The bootloader chooses the hardware description by board revision, and the SM-M105F
+uses the same revision numbers as the others for a different board. **Do not flash a `lineage_m10lte` boot
+image on an SM-M105F, or the other way around.**
+
+### SM-M105Y
+
+Samsung released `M105YDXSACWA1` for it, but I found no copy that could be downloaded and examined. This tree
+assumes that it is like the SM-M105G, which is **not confirmed**. If you have that firmware, check it:
+
+```bash
+python3 tools/identify_firmware.py boot.img <folder that contains vendor/>
+```
+
+If the result is not `use lineage_m10lte`, do not use this tree on it.
+
+### Firmware examined
+
+| Model | Build | Market | Notes |
+|---|---|---|---|
+| SM-M105M | `M105MUBSACWB1` | Latin America | A newer `M105MUBUACWC2` exists for Mexico; not examined |
+| SM-M105F | `M105FDDS5CWA1` | India and neighbours | Latest |
+| SM-M105G | `M105GDXSACWA1` | Asia, Middle East, Africa | Latest |
+| SM-M105G | `M105GPUSACVJ1` | Russia | Latest for that market |
+
+Links and checksums are in [docs/01-technical-report.md](docs/01-technical-report.md).
 
 ## Usage
 
@@ -129,21 +188,25 @@ You need Ubuntu, about 300 GB of free disk and 32 GB of RAM. The complete steps 
 3. Copy `manifests/m10lte.xml` to `.repo/local_manifests/` and run `repo sync`.
 4. Run `device/samsung/m10lte/patches/apply.sh` from the Android root. **Required.**
 5. Generate the vendor tree: in `device/samsung/m10lte`, run
-   `./extract-files.sh <folder that contains vendor/ from the SM-M105M firmware>`.
-6. `source build/envsetup.sh && breakfast m10lte && mka bacon`
+   `./extract-files.sh --m105f <SM-M105F folder> <SM-M105M or SM-M105G folder>`. Each folder must contain the
+   `vendor/` of that firmware. `--m105f` is only needed for the SM-M105F.
+6. `source build/envsetup.sh`, then:
+   - SM-M105M, SM-M105G, SM-M105Y: `breakfast m10lte && mka bacon`
+   - SM-M105F: `lunch lineage_m10ltedd-bp1a-userdebug && mka installclean && mka bacon`
 
 ## Patches to other projects
 
 | Project | Why |
 |---|---|
-| `build/make` | LineageOS puts a copy of the recovery (~33 MB) in the vendor image. With it, the image does not fit the 240 MiB partition of the SM-M105M |
+| `build/make` | LineageOS puts a copy of the recovery (~33 MB) in the vendor image. With it, the image does not fit the 240 MiB partition |
 | `kernel` 0001 | The touch firmware (`.ihex`) does not build with `O=`, which the Android build uses |
 | `kernel` 0002 | The original M10 defconfig builds no M10 DTB and has no eBPF |
 | `kernel` 0003 | Restores the stock minimum CPU frequency (546 MHz) |
+| `kernel` 0004 | Adds the hardware description and the configuration of the SM-M105F |
 
 ## Main known risks
 
-- **Modem:** the RIL comes from the SM-J720F and was never tested with the SM-M105M modem.
+- **Modem:** the RIL comes from the SM-J720F and was never tested with an M10 modem.
 - **VoLTE** is not expected to work.
 - Every device is treated as **dual SIM**, so single-SIM units may misbehave.
 - `/data` is **not encrypted**.
@@ -162,14 +225,15 @@ You need Ubuntu, about 300 GB of free disk and 32 GB of RAM. The complete steps 
 
 | File | Use |
 |---|---|
-| `tools/validate_m105m.py` | Checks offline whether an image has the right format, size and hardware IDs. It never flashes anything, and it cannot tell the SM-M105M from the SM-M105G/F |
+| `tools/validate_m10.py` | Checks offline whether an image has the right format, size and hardware IDs for a model. It never flashes anything, and it cannot tell the SM-M105M from the SM-M105G |
+| `tools/identify_firmware.py` | Tells which build fits a stock firmware |
 | `tools/elfdeps.py` | Finds missing libraries and symbols of vendor blobs |
 
 ## Origin and licence
 
 Based on
 [`android_device_samsung_a6lte`](https://github.com/samsungexynos7870/android_device_samsung_a6lte)
-(Apache-2.0; `init/` is BSD-3-Clause), with the values of the SM-M105M firmware. The Wi-Fi `.conf`
+(Apache-2.0; `init/` is BSD-3-Clause), with the values of the stock M10 firmware. The Wi-Fi `.conf`
 files come from the firmware. The kernel patches are GPL-2.0.
 
 ## AI disclosure

@@ -21,11 +21,27 @@
 | 13 | System size: measured in the a6lte build | ✅ ~2.10 GB of 2.57 GB |
 | 14 | Overlay against the LOS 22.2 `framework-res.apk` | ✅ 14 resources, all exist |
 | 15 | `init_m10lte.cpp`, XML, JSON, shell | ✅ syntax |
-| 16 | Validator: M105M images | ✅ accepts them |
-| 17 | Validator: a6lte images | ✅ rejects them |
+| 16 | Validator: SM-M105M, F and G stock images, each as its own model | ✅ accepts them |
+| 17 | Validator: a6lte images, and SM-M105F images as SM-M105M or the other way around | ✅ rejects them |
 | 18 | TWRP 12.1: `recoveryimage` | ✅ builds; 28.6 MB of 39.8 MB |
 | 19 | TWRP: `dt.img` against the stock recovery's | ✅ byte-identical |
 | 20 | TWRP: ramdisk unpacked and checked | ✅ fstab, init, adbd, MTP in the kernel, f2fs/ext4/exFAT tools present. Only `keystore_cli_v2`, not used here, has missing libraries |
+
+Other models, on 2026-12-30:
+
+| # | Test | Result |
+|---|---|---|
+| 21 | SHA-1 of the SM-M105F and both SM-M105G firmwares | ✅ match |
+| 22 | SM-M105F kernel for LOS 22.2 (`exynos7870-m10ltedd_defconfig`) | ✅ builds |
+| 23 | Its 5 DTBs against M105FDDS5CWA1 | ✅ same content (ignoring `phandle`) |
+| 24 | Its configuration against the SM-M105M one | ✅ only the 2 expected options and the DTB list differ |
+| 25 | `extract-files.sh --m105f` | ✅ 20 + 1 files. The code of the extra one is that of the SM-M105F blob |
+| 26 | Symbols of the SM-M105F sensors HAL against LOS 22.2 | ✅ none unresolved |
+| 27 | `init_m10lte.cpp` run on a PC with fake properties and 9 bootloader versions | ✅ right model and fingerprint for M, F and G; warns on Y; error on others |
+| 28 | Makefiles of both products expanded with GNU make | ✅ right kernel for each, no missing file or duplicate destination |
+| 29 | `identify_firmware.py` with the 4 firmwares, a mix of two, and an a6lte image | ✅ right build, or refused |
+| 30 | Framework overlay and power profile of the SM-M105F and SM-M105G against the SM-M105M | ✅ same values |
+| 31 | SM-M105Y | ❌ nothing: no firmware |
 
 ## 4.2 What was NOT tested
 
@@ -41,6 +57,7 @@ Defects found by the tests and already fixed:
 | LOS `libhwjpeg` lacks `ExynosJpegEncoder::setOutBuf(int,int,int)`: the camera would not load | the M105M `libhwjpeg` under another name |
 | The open source camera HAL does not know the S5K5E9 | M105M HAL |
 | The kernel did not build with `O=` | patch 0001 |
+| `extract_utils.sh` kept using the first firmware, so the SM-M105F got the SM-M105M sensors HAL | its state is reset in `extract-files.sh` |
 | TWRP: the kernel allowed the CPU at 343 MHz; stock stops at 546 | DTS patch |
 | TWRP: the default `init.rc` replaced the USB IDs with Google's | IDs written on every mode switch |
 | TWRP: `Can't read seed configuration` when merging the config | rule in `build/tasks/dt_image.mk` |
@@ -48,18 +65,25 @@ Defects found by the tests and already fixed:
 `samsung_bootimg.py` and `dt_image.mk` are in the
 [TWRP repository](https://github.com/zanfss0/android_device_samsung_m10lte-recovery/tree/twrp-12.1).
 
-## 4.3 Checking an image for the SM-M105M
+## 4.3 Checking an image
 
-`tools/validate_m105m.py` only reads files; it never flashes anything.
+`tools/validate_m10.py` only reads files; it never flashes anything.
 
 ```bash
-python3 tools/validate_m105m.py boot|recovery|system|vendor <raw image>
+python3 tools/validate_m10.py SM-M105F|SM-M105G|SM-M105M|SM-M105Y boot|recovery|system|vendor <raw image>
 ```
 
 It checks the size against the PIT, header addresses, DTBH v2, chip/board IDs, coverage of every hardware
-revision, the model in the device tree, and the codename. Any `FAIL` = **do not flash**.
+revision, the model and board in the device tree, and the codename. Any `FAIL` = **do not flash**.
 
-**The validator cannot tell the M105M from the M105G/F**, because they describe the same hardware.
+**The validator cannot tell the SM-M105M from the SM-M105G**, because they describe the same hardware. For the
+SM-M105Y it assumes that hardware too. A system or vendor image looks the same for every model.
+
+To find out which build fits a stock firmware:
+
+```bash
+python3 tools/identify_firmware.py boot.img <folder that contains vendor/>
+```
 
 ## 4.4 Checking the blobs after a full build
 
@@ -77,7 +101,7 @@ python3 device/samsung/m10lte/tools/elfdeps.py \
 Only by your own explicit decision, knowing that unlocking **wipes everything and trips Knox**. Have the full
 firmware and Odin ready to go back.
 
-1. Check in *About phone*: model SM-M105M and a bootloader with binary 10.
+1. Check the model in *About phone*, and that you built the right product for it.
 2. TWRP: test display, touch, ADB, MTP, microSD. Stop here if anything fails.
 3. **Back up EFS, CPEFS, BOOT, RECOVERY, SYSTEM and VENDOR, and copy them to a PC.** EFS holds the IMEI.
 4. LOS: first boot to the home screen. If it hangs, reboot to recovery and collect `/proc/last_kmsg` or

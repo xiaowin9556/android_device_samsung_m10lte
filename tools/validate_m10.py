@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
-"""Check offline whether an image can belong to a Samsung Galaxy M10 SM-M105M.
+"""Check offline whether an image can belong to a Samsung Galaxy M10.
 
-  validate_m105m.py boot|recovery|system|vendor IMAGE
+  validate_m10.py SM-M105F|SM-M105G|SM-M105M|SM-M105Y \\
+                  boot|recovery|system|vendor IMAGE
 
 A PASS only means that the image has the right format, size and hardware IDs.
 It does not prove that the image boots. Nothing is ever flashed.
@@ -12,11 +13,16 @@ import struct
 import subprocess
 import sys
 
-# M10LTE_SWA_OPEN.pit of M105MUBSACWB1
+# The same in the PITs of M105MUBSACWB1, M105FDDS5CWA1, M105GDXSACWA1 and
+# M105GPUSACVJ1
 PIT = {"boot": 33554432, "recovery": 39845888,
        "system": 2566914048, "vendor": 251658240}
 CHIP, PLATFORM, SUBTYPE = 7870, 0x50A6, 0x217584DA
 FDT_MAGIC = b"\xd0\x0d\xfe\xed"
+# Board name in the DTBs of revision 3 and up. No SM-M105Y firmware was examined:
+# it is assumed to use the board of the SM-M105G.
+BOARDS = {"SM-M105F": "SWA", "SM-M105G": "SEA", "SM-M105M": "SEA",
+          "SM-M105Y": "SEA"}
 results = []
 
 
@@ -50,7 +56,7 @@ def fdt_root_props(blob):
     return props
 
 
-def check_boot(path):
+def check_boot(path, model):
     with open(path, "rb") as f:
         img = f.read()
     if not check(img[:8] == b"ANDROID!", "Android boot image magic"):
@@ -75,6 +81,7 @@ def check_boot(path):
     version, count = struct.unpack_from("<II", dt, 4)
     check(version == 2, f"DTBH version {version} (stock 2)")
     covered, ids_ok, model_ok, models = set(), True, True, set()
+    boards = set()
     for i in range(count):
         chip, plat, sub, rev, rev_end, off, size, _ = struct.unpack_from(
             "<8I", dt, 12 + 32 * i)
@@ -84,12 +91,18 @@ def check_boot(path):
         if blob[:4] != FDT_MAGIC:
             model_ok = False
             continue
-        model = fdt_root_props(blob).get("model", b"").rstrip(b"\0").decode()
-        models.add(model)
-        model_ok &= " M10 " in model
+        props = fdt_root_props(blob)
+        name = props.get("model", b"").rstrip(b"\0").decode()
+        models.add(name)
+        model_ok &= " M10 " in name
+        if rev_end >= 3:
+            words = props.get("compatible", b"").split(b"\0")[0].decode().split()
+            boards.add(words[3] if len(words) > 3 else "unknown")
     check(ids_ok, f"{count} DTBs with chip/platform/subtype of the M10")
     check(covered == set(range(256)), "every board revision (0-255) has a DTB")
     check(model_ok, f"device tree model: {sorted(models)}")
+    check(boards == {BOARDS[model]},
+          f"board {sorted(boards)} ({model} needs {BOARDS[model]})")
 
 
 def check_fs(kind, path):
@@ -115,19 +128,21 @@ def check_fs(kind, path):
 
 
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] not in PIT:
+    if len(sys.argv) != 4 or sys.argv[1] not in BOARDS or sys.argv[2] not in PIT:
         sys.exit(__doc__)
-    kind, path = sys.argv[1:]
+    model, kind, path = sys.argv[1:]
     with open(path, "rb") as f:
         size = f.seek(0, 2)
     check(size <= PIT[kind], f"file of {size} bytes fits {PIT[kind]}")
     if kind in ("boot", "recovery"):
-        check_boot(path)
+        check_boot(path, model)
     else:
         check_fs(kind, path)
     ok = all(results)
-    print("\nRESULT:", "format compatible with SM-M105M (boot not proven)"
-          if ok else "DO NOT FLASH on an SM-M105M")
+    print("\nRESULT:", f"format compatible with {model} (boot not proven)"
+          if ok else f"DO NOT FLASH on an {model}")
+    if model == "SM-M105Y":
+        print("NOTE: the SM-M105Y is supported by assumption only")
     sys.exit(not ok)
 
 

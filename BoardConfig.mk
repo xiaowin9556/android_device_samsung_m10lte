@@ -25,7 +25,7 @@ BUILD_BROKEN_CLANG_PROPERTY := true
 BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
 
 # Camera: hardware/samsung_slsi-linaro/exynos7870 has no support for the S5K5E9
-# front sensor, so do not build it and use the HAL of the stock firmware.
+# ultrawide and front sensors, so do not build it and use the HAL of the stock firmware.
 BOARD_CAMERA_SKIP_HAL1_SOURCE := true
 BOARD_CAMERA_SKIP_HAL3_SOURCE := true
 TARGET_BOARD_CAMERA_DEVICE_VER := Q
@@ -40,11 +40,17 @@ DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/configs/manifest.xml
 $(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):libinit_m10lte)
 
 # Kernel. Needs patches/kernel_samsung_exynos7870 (see README.md).
+# The bootloader picks the DTB by board revision only, and the SM-M105F uses the
+# same revisions as the SM-M105M/G for a different board. It needs its own kernel.
+ifeq ($(TARGET_PRODUCT),lineage_m10ltedd)
+TARGET_KERNEL_CONFIG := exynos7870-m10ltedd_defconfig
+else
 TARGET_KERNEL_CONFIG := exynos7870-m10lte_defconfig
+endif
 
 # OTA
 AB_OTA_UPDATER := false
-TARGET_OTA_ASSERT_DEVICE := m10lte,m10lteub
+TARGET_OTA_ASSERT_DEVICE := m10lte,m10lteub,m10ltedd,m10ltedx,m10lteser
 
 # RIL
 SIM_COUNT := 2
@@ -75,7 +81,8 @@ WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 # Inherit from the common tree. The values below override it, keep them last.
 include device/samsung/universal7870-common/BoardConfigCommon.mk
 
-# Partitions: M10LTE_SWA_OPEN.pit of M105MUBSACWB1. The sizes in the common
+# Partitions: the PITs of the SM-M105M, SM-M105F and SM-M105G only differ in ODM,
+# HIDDEN and what follows them, none of which are built here. The sizes in the common
 # tree are larger than the partitions of this device.
 BOARD_BOOTIMAGE_PARTITION_SIZE := 33554432
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 39845888

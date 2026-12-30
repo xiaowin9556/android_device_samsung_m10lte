@@ -26,8 +26,9 @@ cp device/samsung/m10lte/manifests/m10lte.xml .repo/local_manifests/
 repo sync -c -j8 --no-tags
 device/samsung/m10lte/patches/apply.sh
 
-# vendor: the given folder must contain vendor/ from the M105MUBSACWB1 firmware
-( cd device/samsung/m10lte && ./extract-files.sh ~/fw )
+# vendor: each folder must contain the vendor/ of that firmware.
+# --m105f is only needed for the SM-M105F.
+( cd device/samsung/m10lte && ./extract-files.sh --m105f ~/fw-M105F ~/fw-M105M )
 
 source build/envsetup.sh          # applies the patches of the common tree
 breakfast m10lte                  # same as lunch lineage_m10lte-bp1a-userdebug
@@ -36,6 +37,18 @@ mka bacon
 
 Output in `out/target/product/m10lte/`. Separate steps: `mka bootimage`, `mka vendorimage`,
 `mka recoveryimage`. **Start with `mka vendorimage`:** that is where a lack of space would show up.
+
+### SM-M105F
+
+The steps above are for the SM-M105M, SM-M105G and, not confirmed, SM-M105Y. The SM-M105F needs another kernel:
+
+```bash
+lunch lineage_m10ltedd-bp1a-userdebug
+mka installclean                  # both builds share out/target/product/m10lte
+mka bacon
+```
+
+**Do not swap the images of the two builds.** Both report the device `m10lte`, so the installer cannot stop you.
 
 ## TWRP
 
@@ -46,10 +59,11 @@ See the [TWRP repository](https://github.com/zanfss0/android_device_samsung_m10l
 ```bash
 PATH=$PATH:$PWD/device/samsung/m10lte/tools
 O=out/target/product/m10lte
-validate_m105m.py boot     $O/boot.img
-validate_m105m.py recovery $O/recovery.img
-simg2img $O/vendor.img vendor.raw && validate_m105m.py vendor vendor.raw
-simg2img $O/system.img system.raw && validate_m105m.py system system.raw
+M=SM-M105M                        # or SM-M105F, SM-M105G, SM-M105Y
+validate_m10.py $M boot     $O/boot.img
+validate_m10.py $M recovery $O/recovery.img
+simg2img $O/vendor.img vendor.raw && validate_m10.py $M vendor vendor.raw
+simg2img $O/system.img system.raw && validate_m10.py $M system system.raw
 ```
 
 Then run `elfdeps.py` on the blobs (section 4.4 of [04-validation.md](04-validation.md)).

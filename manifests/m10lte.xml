@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-     Local manifest for LineageOS 22.2 on the SM-M105M.
+     Local manifest for LineageOS 22.2 on the Galaxy M10.
      Copy to .repo/local_manifests/m10lte.xml
 
      device/samsung/m10lte and vendor/samsung/m10lte are not listed: put your own

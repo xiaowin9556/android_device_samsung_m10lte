@@ -14,7 +14,7 @@ TARGET_DEVICE_HAS_OSS_AUDIO_HAL := false
 TARGET_DEVICE_HAS_TFA_AMP := true
 TARGET_DEVICE_TFA_MODEL := 9896
 
-# RIL and GNSS: family blobs, never tested on an SM-M105M (see README.md)
+# RIL and GNSS: family blobs, never tested on an M10 (see README.md)
 TARGET_DEVICE_HAS_SEC_RIL := true
 TARGET_DEVICE_HAS_SEC_GNSS := true
 

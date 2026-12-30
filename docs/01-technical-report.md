@@ -1,13 +1,16 @@
 # 1. Technical report
 
-Research date: 2026-12-28. **[C]** = confirmed by me in the files. **[F]** = claimed by third
+Research date: 2026-12-28, SM-M105F/G/Y added on 2026-12-30. **[C]** = confirmed by me in the files. **[F]** = claimed by third
 parties, not tested. **[H]** = hypothesis.
 
 ## 1.1 Conclusions
 
-- **[C]** The codename of the SM-M105M is **`m10lte`** (product `m10lteub`), not `m10`. That is why the
+- **[C]** The codename of the four models (SM-M105F, G, M and Y) is **`m10lte`**, not `m10`: the firmware says so,
+  and so does Google's [list of supported devices](https://storage.googleapis.com/play_public/supported_devices.csv). That is why the
   directories are `device/samsung/m10lte` and `vendor/samsung/m10lte`. The Android build uses this
   name, and OTA packages check it on the device.
+- **[C]** The SM-M105G fits the SM-M105M build. The SM-M105F needs its own kernel and sensors HAL.
+- **[H]** The SM-M105Y is treated like the SM-M105G. No firmware of it could be examined.
 - **[C]** I found no official LineageOS and no public tree specific to the SM-M105M.
 - **[C]** Unofficial LineageOS 22.2 exists for siblings with the same SoC (A6, A3 2017, J5 2017).
   I used the A6 one (`a6lte`) as the model.
@@ -15,6 +18,8 @@ parties, not tested. **[H]** = hypothesis.
   about 10 MB to spare.
 
 ## 1.2 Official firmware
+
+### SM-M105M
 
 | Field | Value (read from the firmware itself) |
 |---|---|
@@ -43,6 +48,24 @@ and the Samsung server answered 403.
 To extract: unzip the file, `tar xf AP_*.tar.md5`, `lz4 -d vendor.img.lz4`,
 `simg2img vendor.img vendor.raw`, and mount `vendor.raw` read-only.
 
+### SM-M105F, SM-M105G and SM-M105Y
+
+All are Android 10 (QP1A.190711.020). The SHA-1 of every downloaded file was verified.
+
+| Model | AP / CSC / CP | Product | Link | SHA-1 of the zip |
+|---|---|---|---|---|
+| SM-M105F | M105FDDS5CWA1 / M105FODM5CWA1 / M105FDDS5CWA1 | `m10ltedd` | [archive.org](https://archive.org/details/fwatlas-samsung-sm-m105f-m105fdds5cwa1) | `928dc37ec1fe13492a0f8a942790b9e5ed5a5b39` |
+| SM-M105G | M105GDXSACWA1 / M105GOLEACWA1 / M105GDXSACWA1 | `m10ltedx` | [archive.org](https://archive.org/details/fwatlas-samsung-sm-m105g-m105gdxsacwa1) | `241370ad2aa7d7bc50574d8a9157a42333a11715` |
+| SM-M105G, Russia | M105GPUSACVJ1 / M105GSERACVJ1 / M105GXXSACVJ1 | `m10lteser` | [archive.org](https://archive.org/details/fwatlas-samsung-sm-m105g-m105gpusacvj1) | `225b8a14379f4faa4d455d0defa983c593ab3563` |
+| SM-M105Y | M105YDXSACWA1 / M105YOLOACWA1 / M105YDXSACWA1 | Unknown | Not obtained | - |
+
+**[F]** They are the latest builds according to [fwcheck2](https://github.com/JeyKul/fwcheck2), a public tracker, for the
+markets checked: INS, SLI, BKD, NPB (F); XID, XME, XXV, SER (G); XTC (Y).
+
+**SM-M105Y:** it is not on archive.org nor in any public dump I found. The sites that list it
+([samfw](https://samfw.com/firmware/SM-M105Y), [samdb](https://samdb.org/model/SM-M105Y)) block automated downloads.
+To check a copy of your own, use `tools/identify_firmware.py`.
+
 ## 1.3 Partitions (PIT `M10LTE_SWA_OPEN`) [C]
 
 | Partition | Bytes | Partition | Bytes |
@@ -54,22 +77,34 @@ To extract: unzip the file, `tar xf AP_*.tar.md5`, `lz4 -d vendor.img.lz4`,
 
 No dynamic partitions, no A/B, no separate VBMETA.
 
-## 1.4 Is the SM-M105M the same as the other variants?
+This is the PIT of the SM-M105M, and the SM-M105F one is identical. The SM-M105G ones only differ in the sizes below
+and in the position of what follows ODM. This tree builds none of these partitions.
 
-I did not assume so: I compared it with the SM-M105G firmware (M105GDXSACWA1).
+| Firmware | PIT | ODM | HIDDEN |
+|---|---|---|---|
+| M105GDXSACWA1 | `M10LTE_MEA_OPEN` | 176,160,768 | 10,485,760 |
+| M105GPUSACVJ1 | `M10LTE_CIS_SER` | 134,217,728 | 53,477,376 |
 
-| Item | Result |
-|---|---|
-| Device tree (`dt.img`) | byte-identical |
-| Kernel configuration (4,879 lines) | identical |
-| Boot ramdisk | identical |
-| Sensors, camera, Wi-Fi, Bluetooth, audio | identical |
-| **RIL, GPS (`gpsd`, HAL), `mtu-conf.xml`, `libmyspace`/`libswdap` effects** | **different** |
+## 1.4 Are the models the same?
 
-So the M105G kernel and recovery are valid for the M105M; the **modem and GPS files are not**. I did not
-compare the M105F or M105Y file by file.
+I did not assume so: I compared the latest firmware of each one with the SM-M105M. [C]
 
-SM-M105M hardware: no fingerprint reader, NFC, gyroscope, compass, light sensor or step counter. Wi-Fi is
+| Item | SM-M105G (both builds) | SM-M105F |
+|---|---|---|
+| Device tree (`dt.img`) | byte-identical | revisions 0-2 identical, **3 and up different** |
+| Kernel configuration (4,879 lines) | identical | 2 options differ |
+| Boot ramdisk | identical | identical |
+| The 20 blobs of the vendor tree | identical | 19 identical, **sensors HAL different** |
+| **RIL, GPS (`gpsd`, HAL), `mtu-conf.xml`** | **different** | **different** |
+
+The SM-M105F has no TC3XXK grip sensor: neither its device tree nor its sensors HAL mention it, and its kernel has
+`CONFIG_SENSORS_TC3XXK_M10` off. `CONFIG_TYPEB_WATERPROOF_MODEL`, used by the USB detection driver, is off too.
+
+Its device trees declare the same chip, platform, subtype and revisions as the others, so one `dt.img` cannot hold
+both. That is why there is a separate `lineage_m10ltedd` build. The modem and GPS files of one model are not valid for
+another.
+
+Hardware of the M, F and G: no fingerprint reader, NFC, gyroscope, compass, light sensor or step counter. Wi-Fi is
 2.4 GHz only (BCM43436L). Cameras: S5K3L2 (rear main), S5K5E9 (rear
 ultrawide) and S5K5E9 (front), as declared in the stock device tree (`supported_cameraId = <0 1 52>`). Audio: COD3026 + TFA9896. Touch:
 `sec_incell_ts`.

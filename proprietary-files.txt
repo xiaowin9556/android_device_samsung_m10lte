@@ -1,4 +1,6 @@
 # Unpinned blobs from m10lteub-user 10 QP1A.190711.020 M105MUBSACWB1 release-keys (SM-M105M)
+# The SM-M105G firmware M105GDXSACWA1 and M105GPUSACVJ1 have the same files. In
+# M105FDDS5CWA1 only sensors.universal7870.so differs: see proprietary-files_m10ltedd.txt
 
 # Audio - mixer and TFA9896 gains
 vendor/etc/mixer_gains.xml
