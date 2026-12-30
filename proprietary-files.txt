@@ -7,7 +7,7 @@ vendor/etc/mixer_paths.xml
 # Bluetooth - firmware
 vendor/firmware/bcm43436B0.hcd
 
-# Camera - firmware and sensor tuning (S5K3L2 rear, S5K5E9 front)
+# Camera - firmware and sensor tuning (S5K3L2 rear, S5K5E9 ultrawide and front)
 vendor/firmware/fimc_is_lib.bin
 vendor/firmware/setfile_3l2.bin
 vendor/firmware/setfile_5e9.bin

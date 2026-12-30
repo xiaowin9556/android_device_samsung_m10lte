@@ -36,6 +36,8 @@ Severity: 🔴 prevents use, 🟠 lost feature, 🟡 caution.
 | 🔴/🟠 | **Modem** | 64-bit RIL from the SM-J720F. Its symbols resolve, but it was **never tested with the SM-M105M modem**. This is the biggest functional risk. The M105M's own RIL (32-bit) has 7 symbols missing in LOS and would need adapting |
 | 🟠 | VoLTE / VoWiFi | Samsung's IMS does not exist in AOSP. **Do not expect it to work.** Calls depend on 2G/3G, which some carriers are shutting down |
 | 🟠 | Camera | M105M HAL with replaced dependencies. The symbols resolve; that it works is not proven |
+| 🟠 | Ultrawide camera | The stock device tree declares it with camera ID 52, not a consecutive number. Its driver config and tuning file are included, but AOSP camera apps may not list it (**hypothesis**) |
+| 🟠 | FM radio | Published specifications list it. Not included in this tree |
 | 🟠 | Single SIM | The device is always treated as dual SIM. The kernel does not report the count |
 | 🟡 | GPU | Mali r28 driver from the family, against the stock r29 |
 | 🟡 | Audio | M105M HAL. `libaudior7870` and `libalsa7870` are rebuilt from source |

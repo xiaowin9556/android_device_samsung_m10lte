@@ -70,7 +70,8 @@ So the M105G kernel and recovery are valid for the M105M; the **modem and GPS fi
 compare the M105F or M105Y file by file.
 
 SM-M105M hardware: no fingerprint reader, NFC, gyroscope, compass, light sensor or step counter. Wi-Fi is
-2.4 GHz only (BCM43436L). Cameras: S5K3L2 (rear) and S5K5E9 (front). Audio: COD3026 + TFA9896. Touch:
+2.4 GHz only (BCM43436L). Cameras: S5K3L2 (rear main), S5K5E9 (rear
+ultrawide) and S5K5E9 (front), as declared in the stock device tree (`supported_cameraId = <0 1 52>`). Audio: COD3026 + TFA9896. Touch:
 `sec_incell_ts`.
 
 ## 1.5 Repositories
