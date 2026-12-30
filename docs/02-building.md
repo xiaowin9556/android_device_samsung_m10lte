@@ -26,29 +26,35 @@ cp device/samsung/m10lte/manifests/m10lte.xml .repo/local_manifests/
 repo sync -c -j8 --no-tags
 device/samsung/m10lte/patches/apply.sh
 
-# vendor: each folder must contain the vendor/ of that firmware.
-# --m105f is only needed for the SM-M105F.
-( cd device/samsung/m10lte && ./extract-files.sh --m105f ~/fw-M105F ~/fw-M105M )
+# vendor: the folder must contain the vendor/ of the firmware of your model.
+# To build for more models, pass more folders.
+( cd device/samsung/m10lte && ./extract-files.sh ~/fw-M105M )
 
 source build/envsetup.sh          # applies the patches of the common tree
-breakfast m10lte                  # same as lunch lineage_m10lte-bp1a-userdebug
+lunch lineage_m10lte-bp1a-userdebug   # see the table below
+mka installclean                  # all the builds share out/target/product/m10lte
 mka bacon
 ```
 
 Output in `out/target/product/m10lte/`. Separate steps: `mka bootimage`, `mka vendorimage`,
 `mka recoveryimage`. **Start with `mka vendorimage`:** that is where a lack of space would show up.
 
-### SM-M105F
+### Which build
 
-The steps above are for the SM-M105M, SM-M105G and, not confirmed, SM-M105Y. The SM-M105F needs another kernel:
+| Model | Product | Firmware used |
+|---|---|---|
+| SM-M105M | `lineage_m10lte` | `M105MUBSACWB1` |
+| SM-M105F | `lineage_m10ltedd` | `M105FDDS5CWA1` |
+| SM-M105G; SM-M105Y (not confirmed) | `lineage_m10ltedx` | `M105GDXSACWA1` |
+| SM-M105G from Russia (`M105GPU...`) | `lineage_m10lteser` | `M105GPUSACVJ1` |
 
-```bash
-lunch lineage_m10ltedd-bp1a-userdebug
-mka installclean                  # both builds share out/target/product/m10lte
-mka bacon
-```
+The installer refuses the zip of another build. **It cannot stop you if you flash the images one by one.**
 
-**Do not swap the images of the two builds.** Both report the device `m10lte`, so the installer cannot stop you.
+### ReSukiSU
+
+It is part of both kernels. Its build reads the git history of `kernel/samsung/exynos7870/KernelSU`, so that project
+must be a complete clone: do not add `clone-depth` or `--depth`. To leave it out, remove `CONFIG_KSU=y` and
+`CONFIG_KSU_MANUAL_HOOK=y` from the two `exynos7870-m10lte*_defconfig` files.
 
 ## TWRP
 

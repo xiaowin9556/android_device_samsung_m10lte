@@ -1,0 +1,31 @@
+From 3c2f54a513163e28da081599124661af736aa618 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:55:45 +0000
+Subject: [PATCH] releasetools: Accept a vendor image without the recovery
+
+The OTA generator asserts that the vendor image has a copy of the recovery.
+With BOARD_EXCLUDE_RECOVERY_FROM_VENDOR it is left out on purpose.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GGaQXhxBHZvgFCTkk941iX
+---
+ tools/releasetools/non_ab_ota.py | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/tools/releasetools/non_ab_ota.py b/tools/releasetools/non_ab_ota.py
+index bc98187..9afc3bc 100644
+--- a/tools/releasetools/non_ab_ota.py
++++ b/tools/releasetools/non_ab_ota.py
+@@ -709,6 +709,9 @@ def _WriteRecoveryImageToBoot(script, output_zip):
+ 
+ 
+ def HasRecoveryPatch(target_files_zip, info_dict):
++  if info_dict.get("exclude_recovery_from_vendor") == "true":
++    return True
++
+   board_uses_vendorimage = info_dict.get("board_uses_vendorimage") == "true"
+   board_builds_vendorimage = info_dict.get("board_builds_vendorimage") == "true"
+   target_files_dir = None
+-- 
+2.43.0
+

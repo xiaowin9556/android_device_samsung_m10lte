@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Shared by lineage_m10lte.mk and lineage_m10ltedd.mk
+# Shared by every lineage_*.mk of this folder
 
 # Inherit from those products. Most specific first.
 # The M10 launched with Android 8.1 (ro.product.first_api_level=27).

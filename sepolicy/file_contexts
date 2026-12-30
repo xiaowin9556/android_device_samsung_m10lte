@@ -1,0 +1,3 @@
+# Stock M10 binaries, renamed: see proprietary-files.txt
+/(vendor|system/vendor)/bin/cbd_m10lte        u:object_r:cbd_exec:s0
+/(vendor|system/vendor)/bin/hw/rild_m10lte    u:object_r:rild_exec:s0

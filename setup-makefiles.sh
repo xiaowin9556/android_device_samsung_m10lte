@@ -27,17 +27,23 @@ fi
 # shellcheck source=/dev/null
 source "${HELPER}"
 
-# Initialize the helper
+# Files shared by all the models
 setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}"
-
-# Warning headers and guards
 write_headers
-
 write_makefiles "${MY_DIR}/proprietary-files.txt" true
-# Optional: extract-files.sh --m105f
-if [ -f "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/lib/hw/sensors.m10ltedd.so" ]; then
-    write_makefiles "${MY_DIR}/proprietary-files_m10ltedd.txt" true
-fi
-
-# Finish
 write_footers
+
+# Files of each model that was extracted. The headers use DEVICE as the path
+for DIR in "${ANDROID_ROOT}/vendor/${VENDOR}/m10lte"/*/proprietary; do
+    [ -d "${DIR}" ] || continue
+    VARIANT="$(basename "$(dirname "${DIR}")")"
+    DEVICE="m10lte/${VARIANT}"
+    setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}" false false "${VARIANT}"
+    write_headers m10lte
+    write_makefiles "${MY_DIR}/proprietary-files-variant.txt" true
+    write_footers
+    # The product device is m10lte for all of them, and there is one script
+    sed -i -e "s|(TARGET_DEVICE),m10lte/${VARIANT})|(TARGET_DEVICE),m10lte)|" \
+        -e "s|m10lte/${VARIANT}/setup-makefiles.sh|m10lte/setup-makefiles.sh|" \
+        "${ANDROIDMK}" "${ANDROIDBP}" "${BOARDMK}" "${PRODUCTMK}"
+done

@@ -1,0 +1,469 @@
+{
+  "_comment": "SHA-256 of files of M105MUBSACWB1, M105FDDS5CWA1, M105GDXSACWA1 and M105GPUSACVJ1. Read by identify_firmware.py",
+  "products": [
+    "lineage_m10lte",
+    "lineage_m10ltedd",
+    "lineage_m10ltedx",
+    "lineage_m10lteser"
+  ],
+  "dt": {
+    "16145244c4b42031dca6377528eb0b51846063c49980704eb4d4297d34bc3227": [
+      "lineage_m10lte",
+      "lineage_m10ltedx",
+      "lineage_m10lteser"
+    ],
+    "14713a029fdd20443cbd0088c45d1aef1f4b7f14824c2db720fd2c646a6551f2": [
+      "lineage_m10ltedd"
+    ]
+  },
+  "files": {
+    "vendor/bin/cbd": {
+      "1b94a5c14625647f2ba983779a65fdd08737367eb90442646137aa90ff85c530": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/bin/hw/gpsd": {
+      "961006830d88c483af43296cbee81f6a678506e3aa3c3b786b4a948cba6e11fd": [
+        "lineage_m10lte"
+      ],
+      "55d2f325a4a3b5905de3804363ed207c4b56768aef6edadf4b0b18f32fc938d7": [
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/bin/hw/rild": {
+      "de11d56fed17a04e8e92bf8fa1e2a0f9d4956dc08950ea2768b0f801203dfede": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/bin/hw/vendor.samsung.hardware.gnss@2.0-service": {
+      "a2353549d1be62559560742a12d5d9b2fcdbf3e1040047b1544891fd76141057": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/bin/secril_config_svc": {
+      "1093c3b271f1ecb4932ab5397d7cd49a0586d1ec6a41a7ec851c388a85c74eb3": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/floating_feature.xml": {
+      "51e27f5bb41f00bc23f642c832bd9ffc0d29b2afcf64ea55aa31d4a50028d05d": [
+        "lineage_m10lte"
+      ],
+      "4b2fb6207c295b997b14502a9ca2ce6e6a4d39fe6d28c1fc0348f04efb5064e2": [
+        "lineage_m10ltedd"
+      ],
+      "d8f9436fec6c3af805ed04af7c39493f5dc6f660bc46dda23336cb9044dcd897": [
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/gnss/ca.pem": {
+      "7a846514f77bb9efd83a8b9aebbe6384faa7e00d3ce29249cf9c2de41446444e": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx"
+      ],
+      "7d647584a44b6ab986fdb64786e5c508461e5b31f0a3644d73146cf512d3512e": [
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/gnss/gps.cfg": {
+      "ef002bed35499a18ad71f86d4ae8bb4693c7ca7472f2974c42b0024c422bc7c1": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/init/init.gps.rc": {
+      "ce9adf944e6cd126e3f1c5e843372e1a5246864d3cce68c4d6f9921b821f9448": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/init/vendor.samsung.hardware.gnss@2.0-service.rc": {
+      "be351ed9ee3b813b623298df2e99e3ac4cd00abeae6293b380e28cea1a7fe88c": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/mixer_gains.xml": {
+      "07f037a54ee3af9770faf9ea5ea6305cb18358f3c0572afdbb6e31862c62b344": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/mixer_paths.xml": {
+      "6896803bd6cc3a6d3603921f05c3ef5c948142e2b4fed5a58d99e50ace280c2a": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/mtu-conf.xml": {
+      "dad3d7de128b7ba8d5887f816f6c1769f9163130cfffa58ec3539511e6cb3e6e": [
+        "lineage_m10lte"
+      ],
+      "72d273e3e18df2b8bb993ec6d3f72542ac9e2377fab1094de98d0e48f88308ac": [
+        "lineage_m10ltedd",
+        "lineage_m10ltedx"
+      ],
+      "629c4ed47b091adb5f670f2676f2c3e28cf8cf28f0c7de65e5ca18297b8f0922": [
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/plmn_delta.bin": {
+      "fab7e5b6cd5ef250583e334462afbf584bd5daacb3f7efa3860dd47e2a045a14": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/plmn_delta_attaio.bin": {
+      "2671c654ff9d2024e3d9288952a2d2a500925777cdf7c5227aa6cd502c8a32b5": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/plmn_delta_hktw.bin": {
+      "bd60384f0b956cd2c27929b372787e19f569f0e0830f9160fdb9006df6c7fb4a": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/plmn_delta_usacdma.bin": {
+      "fec0b584e439ef51aadfde36d4ecac84d0e5879b4183aace70d8924f902ed9ad": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/plmn_delta_usagsm.bin": {
+      "fd1ffe84ba2e62f3b7f0b9d1238c5b8ed0ff06d1e8ace6ff8ca02fa2fbc108bf": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/plmn_se13.bin": {
+      "3b18d39f5e579346a624bfd13723115aa787c984b9922e7831ed89adbba0ad24": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx"
+      ],
+      "02b193cce255d8edc7fe02e7345a01f14230b5040dae36df7389d4325c9cd097": [
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/wifi/bcmdhd_apsta.bin_36": {
+      "050e6e92bf69d54b789bb46bfd1eec173841ba2b99d3565d0a22c29fae7d345a": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/wifi/bcmdhd_clm.blob": {
+      "558db7afc92afa9862460c85320f0d9c7722adfadee031909994c6a1ec0e1c3f": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/wifi/bcmdhd_mfg.bin_36": {
+      "df8c2abaa7015c63a3256fcc0e302588a81c130c6d1303be0cf105f88a306228": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/wifi/bcmdhd_sta.bin_36": {
+      "3d52672f99e37a6c8b69502710b7f07ddd4ffa4a923c5fd52db2c6e4b76a657e": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/wifi/indoorchannel.info": {
+      "4188d4ca3e6b892e3c67360fb9ee921211dcb7d3515c6434e641d6c2d90a7731": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/etc/wifi/nvram.txt_36": {
+      "baedd868810b346bd2342fb3075ce6bcd70ae9210687614dd9bf0d0ab03b7738": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/firmware/bcm43436B0.hcd": {
+      "4c7d7a14dfefcba4095ef55afc0ec191570bb6f3c9d15a59be0eb3cd3432e643": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/firmware/fimc_is_lib.bin": {
+      "b885296eaa1e8c9bafff747ede25b46025e0f6e9d5536c082dffb7a2cb185bb6": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/firmware/setfile_3l2.bin": {
+      "128cbec06462aead7341227ab9f7d69a7be8182d215de7eefe288b3634b3b54b": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/firmware/setfile_5e9.bin": {
+      "9260e3711bc0b9c19c7b72fdecefccb142a06a7c6aa4a19304fc820c7ddd4df2": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/firmware/setfile_5e9_front.bin": {
+      "ac85a5492ac21b3ffe2d7b6e06e4a4a31c7e9021412543ad44e026cca371a13d": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/hw/android.hardware.gnss@2.0-impl.so": {
+      "542fd297d44b7214e2fa2d0095c51ff14214db6690663e7b7b71fad58d08b1e8": [
+        "lineage_m10lte"
+      ],
+      "e7c6abb66806d700425ae5baa2ae4a825f3c4c4061bd6a40da39a29eef30bee9": [
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/hw/camera.exynos7870.so": {
+      "613fee9372882a3f9c03e4e3446b48d98a5729d51232c815cf5cf8b540c0e0a7": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/hw/sensors.universal7870.so": {
+      "3b59ebc7b7bfc7b7f5fb35f28f471edb6de733315e0a2e71e4ec989838532bc0": [
+        "lineage_m10lte",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ],
+      "7b0b3010cdc863a5ceca63b1d1d18d628be655a97dcea5e6b10cd431c2eb6cf6": [
+        "lineage_m10ltedd"
+      ]
+    },
+    "vendor/lib/hw/vendor.samsung.hardware.gnss@2.0-impl.so": {
+      "1a3c0791478c298eadbb4c61cc774e0f3e2455a835c350241100164e2e9b7e5c": [
+        "lineage_m10lte"
+      ],
+      "49c942c75323004df117d75552574db70998a4f504bb70a157b6534a4e270b82": [
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libaudio-ril.so": {
+      "1ebb1166d5b9f4421de18e15dd447747fd59acd9e63f14f8cfa1b75203aa5610": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libexynoscamera.so": {
+      "36c0078af3b5634a9ed9177cf282744b4bb5c5e6353e63e4da115ca288979f01": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libexynoscamera3.so": {
+      "6d2c4f00bd1715e8993715bea87a450c41f8359ce6c2c215eb8d299c762ee9fa": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libfloatingfeature.so": {
+      "9005f08ccc96ded947ce8224b9024fc7c50a01cfd4b9eb4cace73229c80b5845": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libhwjpeg.so": {
+      "41a683130eb1023da167920e7dd549aac8557d894676827d255aea004980ed4c": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libril.so": {
+      "6349c1f970c35f7876a765c09a6bd2c04e3357a3767ebe7c53fea3c81dff4c81": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libsec-ril-dsds.so": {
+      "3ebbe14888d9cee41ba24d9e27f7c7721047568a1eab9501fb82feeffbfb77f0": [
+        "lineage_m10lte"
+      ],
+      "708712a7b9975b6d96941727ca691cd588090fee235992aaa278188737a8410e": [
+        "lineage_m10ltedd"
+      ],
+      "5a6f967ec7fcf2f2417a7368487c659b27bb093f88d00c4f00dae50e3fb39a18": [
+        "lineage_m10ltedx"
+      ],
+      "d3751c0669a6786785efba60ba5103f93c811aa99f7a2ae0c363dd924a65839f": [
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libsec-ril.so": {
+      "89286cdfbcd858343f7690d49bc25444737b9703f71f2b1ae37c15ce5e246a53": [
+        "lineage_m10lte"
+      ],
+      "152b9145fe5cc0d6261b2a4ab9ea2aa378a3b56c52db5c5e42c4bc4840d859fb": [
+        "lineage_m10ltedd"
+      ],
+      "aac67aa1476f22b1ef3184b8313ac7d93a22d5e8eda96d3d03717e3fad764ebf": [
+        "lineage_m10ltedx"
+      ],
+      "6f004dad47bc9f0212420b5b5a86ee3f34b7dfe40ee168aee5f57666e5a0c5fe": [
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libsecnativefeature.so": {
+      "0d7e584a017e656e59009c6d89cf51775d661c6d2a27739060bbc83a768ebabd": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libstainkiller.so": {
+      "20b42c3ab4182ea0860066f1581622322ff93bb58db256b54c2db45894fd58f1": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libuniplugin.so": {
+      "0008639bb431b95280bf43419e85adc5dbac148f0a0da034b51eb739a9a0bc63": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libvndsecril-client.so": {
+      "c7044415bff92e3b2446f22681605b5f4c73d5b15c50d4e19c147e5aa2ff9add": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/libwrappergps.so": {
+      "a76292d058c8242599f8fc8388fd2f8ad8aa5b2e066cddd7291d830087442438": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/vendor.samsung.hardware.gnss@2.0.so": {
+      "244e68ac08a45cd9a2b62f26e9afc15cd75af48080b7358fa1b2471297e402a3": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/vendor.samsung.hardware.radio.bridge@2.0.so": {
+      "1a9e6d424788b1cb840e088c4ad2915856348274a25ff8d93bf0b063fd08fa2b": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/vendor.samsung.hardware.radio.bridge@2.0_vendor.so": {
+      "e94e1d7fb7e27136078627115ce9d9eed1d97dcc0fca7d361c0011455be3406a": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/vendor.samsung.hardware.radio.channel@2.0_vendor.so": {
+      "2871d9bcf0d3f65779462e1416f9430ca8fba24d6162485e482ddbe43811cb4a": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    },
+    "vendor/lib/vendor.samsung.hardware.radio@2.0_vendor.so": {
+      "aa3adcc2763832d7bf8f290a330b0f74f3c56a1b575300cdd6a474f5e012fd80": [
+        "lineage_m10lte",
+        "lineage_m10ltedd",
+        "lineage_m10ltedx",
+        "lineage_m10lteser"
+      ]
+    }
+  }
+}

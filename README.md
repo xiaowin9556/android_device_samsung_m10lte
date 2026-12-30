@@ -5,9 +5,10 @@ Device tree to build LineageOS 22.2 (Android 15) for the **Samsung Galaxy M10**,
 | Model | Build | Support |
 |---|---|---|
 | SM-M105M, SM-M105M/DS | `lineage_m10lte` | Checked against the stock firmware |
-| SM-M105G, SM-M105G/DS | `lineage_m10lte` | Checked against the stock firmware |
-| SM-M105F, SM-M105F/DS | **`lineage_m10ltedd`** | Checked against the stock firmware |
-| SM-M105Y, SM-M105Y/DS | `lineage_m10lte` | **Assumed.** Its firmware could not be downloaded: [check yours first](#sm-m105y) |
+| SM-M105G, SM-M105G/DS | `lineage_m10ltedx` | Checked against the stock firmware |
+| SM-M105G/DS sold in Russia (`M105GPU…`) | `lineage_m10lteser` | Checked against the stock firmware |
+| SM-M105F, SM-M105F/DS | `lineage_m10ltedd` | Checked against the stock firmware |
+| SM-M105Y, SM-M105Y/DS | `lineage_m10ltedx` | **Assumed.** Its firmware could not be downloaded: [check yours first](#sm-m105y) |
 
 > ⚠️ **Work in progress. Never booted on a device, and the full ROM was never built.**
 > The parts were checked one by one against the stock firmware and a published LineageOS 22.2 build for
@@ -15,7 +16,7 @@ Device tree to build LineageOS 22.2 (Android 15) for the **Samsung Galaxy M10**,
 
 **Contents:** [Specifications](#device-specifications) · [Status](#status) ·
 [Supported models](#supported-models) ·
-[Usage](#usage) ·
+[Root](#root-resukisu--bakasu) · [Usage](#usage) ·
 [Risks](#main-known-risks) · [Documentation](#documentation) · [Licence](#origin-and-licence)
 
 ## Device specifications
@@ -87,7 +88,7 @@ Device tree to build LineageOS 22.2 (Android 15) for the **Samsung Galaxy M10**,
 | Partition | Size | Effect |
 |---|---|---|
 | SYSTEM | 2.57 GB | ~460 MB free without Google apps, so only a minimal package fits |
-| VENDOR | 240 MiB | Very tight: about 9.8 MB free in the simulation |
+| VENDOR | 240 MiB | Tight: about 19 MB free in the simulation |
 | BOOT / RECOVERY | 32 MiB / 38 MiB | Enough |
 
 These sizes are the same on the SM-M105M, SM-M105F and SM-M105G. There are no dynamic partitions and no A/B
@@ -105,12 +106,12 @@ Nothing has been tested on hardware, so **no feature is claimed to work**.
 
 | Part | What was checked | What is missing |
 |---|---|---|
-| Kernel (3.18.140, arm64) | Both builds compile. Their device trees match the stock ones | Booting |
+| Kernel (3.18.140, arm64) | Both kernels compile with ReSukiSU. Their device trees match the stock ones | Booting on a phone |
 | Device and vendor trees | Makefiles, overlays and blob libraries checked against LineageOS 22.2 | A full build (~300 GB of disk) |
 | Partition sizes | Measured or simulated | Real images |
-| Calls, mobile data | Library symbols resolve | A test with the modem of any M10 |
+| Calls, mobile data, GPS | The stock files of each model. Library symbols resolve | A test with a real modem |
 | Cameras | Library symbols resolve | Everything else, including access to the ultrawide |
-| Display, touch, audio, Wi-Fi, Bluetooth, GPS | Configured from the firmware or the common tree | Testing on a device |
+| Display, touch, audio, Wi-Fi, Bluetooth | Configured from the firmware or the common tree | Testing on a device |
 
 ## What is in this repository
 
@@ -135,25 +136,42 @@ Main files:
 
 ## Supported models
 
-One device tree covers them all. At boot, [`init/init_m10lte.cpp`](init/init_m10lte.cpp) reads the model from the
-bootloader version and sets the model name, product name and fingerprint.
+One device tree covers them all, with one build per firmware variant. Each build has the modem (RIL), GPS and
+sensors files of **its own** stock firmware. There are two kernels: one for the SM-M105F and one for the others.
+
+The installer reads the bootloader version and **refuses the build of another model**. The images inside it have no
+such protection if you flash them by hand.
 
 | Compared with the SM-M105M | SM-M105G | SM-M105F |
 |---|---|---|
 | Hardware description (`dt.img`) | Identical | **Different:** no grip sensor |
 | Kernel configuration | Identical | Two options differ |
-| The 20 vendor files of this tree | Identical | 19 identical, **sensors HAL different** |
+| 42 shared vendor files of this tree | Identical | Identical |
+| Sensors HAL | Identical | **Different** |
+| Modem library (`libsec-ril`) | **Different**, also between its two builds | **Different** |
+| `gpsd` and GPS HAL | **Different** | **Different** (same as the SM-M105G) |
 | BOOT, RECOVERY, SYSTEM, VENDOR sizes | Identical | Identical |
-| Modem and GPS files | Different | Different |
 
-Modem and GPS files come from other Exynos 7870 phones, not from any M10 firmware, so that risk is the same for
-every model.
+### Modem and GPS
+
+The common tree of the Exynos 7870 family uses the modem files of the Galaxy J7 Duo (SM-J720F), and GPS files that are
+in the Galaxy A6 firmware. This tree does **not** use them. It takes from the M10 firmware:
+
+| Part | Files |
+|---|---|
+| Modem | `cbd` (starts the modem), `rild`, `libsec-ril.so`, `libsec-ril-dsds.so`, `libril` and the libraries they need |
+| GPS | `gpsd`, both GNSS HAL implementations, the GNSS service and its configuration |
+| Sensors | `sensors.universal7870.so` |
+
+Three changes are made to them: library names (`DT_NEEDED`), one instruction in the modem library, which may crash
+when Android asks for the SMS centre number, and one option in `gps.cfg`. See
+[docs/03-incompatibilities.md](docs/03-incompatibilities.md#modem-and-gps).
 
 ### SM-M105F
 
 It needs its own build. The bootloader chooses the hardware description by board revision, and the SM-M105F
-uses the same revision numbers as the others for a different board. **Do not flash a `lineage_m10lte` boot
-image on an SM-M105F, or the other way around.**
+uses the same revision numbers as the others for a different board. **Do not flash the boot image of
+another build on an SM-M105F, or the other way around.**
 
 ### SM-M105Y
 
@@ -164,7 +182,8 @@ assumes that it is like the SM-M105G, which is **not confirmed**. If you have th
 python3 tools/identify_firmware.py boot.img <folder that contains vendor/>
 ```
 
-If the result is not `use lineage_m10lte`, do not use this tree on it.
+If the result is not `use lineage_...`, the modem or GPS files of your firmware are different from all the examined
+ones. Please open an issue with the output of the tool.
 
 ### Firmware examined
 
@@ -177,6 +196,27 @@ If the result is not `use lineage_m10lte`, do not use this tree on it.
 
 Links and checksums are in [docs/01-technical-report.md](docs/01-technical-report.md).
 
+## Root (ReSukiSU / BakaSU)
+
+Both kernels have [ReSukiSU](https://github.com/Baka-SU/BakaSU) built in. It is a fork of KernelSU that supports
+kernels as old as this one, and its authors renamed it to **BakaSU**. The recovery is not affected.
+
+| | |
+|---|---|
+| Version | commit `177b0144` (after v1.0.0-13), downloaded by `manifests/m10lte.xml` |
+| Hooks | Manual hooks, in [`patches/kernel_samsung_exynos7870/0005`](patches/kernel_samsung_exynos7870/0005-Integrate-ReSukiSU.patch) |
+| Licence | GPL-2.0 for the kernel part |
+| Checked | It compiles in both kernels. The SM-M105M / SM-M105G kernel was started in QEMU, an emulator without the phone hardware: ReSukiSU initialised and answered, and an app without permission could not see `su` |
+| Limits of that test | Five drivers that need Samsung hardware were skipped, and SELinux had no policy loaded |
+| Not checked | Root, modules and the manager app on a phone |
+
+- Root is off for every app until you allow it in the manager app, from the
+  [releases of the project](https://github.com/Baka-SU/BakaSU/releases). The app is not included in the ROM.
+- Do not use it together with Magisk or APatch.
+- Banking apps and others may refuse to run.
+- **To build without it:** remove `CONFIG_KSU=y` and `CONFIG_KSU_MANUAL_HOOK=y` from the two
+  `arch/arm64/configs/exynos7870-m10lte*_defconfig` files of the kernel.
+
 ## Usage
 
 You need Ubuntu, about 300 GB of free disk and 32 GB of RAM. The complete steps are in
@@ -188,25 +228,29 @@ You need Ubuntu, about 300 GB of free disk and 32 GB of RAM. The complete steps 
 3. Copy `manifests/m10lte.xml` to `.repo/local_manifests/` and run `repo sync`.
 4. Run `device/samsung/m10lte/patches/apply.sh` from the Android root. **Required.**
 5. Generate the vendor tree: in `device/samsung/m10lte`, run
-   `./extract-files.sh --m105f <SM-M105F folder> <SM-M105M or SM-M105G folder>`. Each folder must contain the
-   `vendor/` of that firmware. `--m105f` is only needed for the SM-M105F.
+   `./extract-files.sh <folder> [<folder> ...]`. Each folder must contain the `vendor/` of one firmware. The script
+   recognises the model. You only need the firmware of the model that you build.
 6. `source build/envsetup.sh`, then:
-   - SM-M105M, SM-M105G, SM-M105Y: `breakfast m10lte && mka bacon`
-   - SM-M105F: `lunch lineage_m10ltedd-bp1a-userdebug && mka installclean && mka bacon`
+   `lunch lineage_<variant>-bp1a-userdebug && mka installclean && mka bacon`, with the build of your model:
+   `m10lte`, `m10ltedd`, `m10ltedx` or `m10lteser`.
 
 ## Patches to other projects
 
 | Project | Why |
 |---|---|
-| `build/make` | LineageOS puts a copy of the recovery (~33 MB) in the vendor image. With it, the image does not fit the 240 MiB partition |
+| `build/make` 0001 | LineageOS puts a copy of the recovery (~33 MB) in the vendor image. With it, the image does not fit the 240 MiB partition |
+| `build/make` 0002 | The OTA generator stops if that copy is missing |
+| `vendor/samsung/universal7870-common` | It always builds two modem libraries of the J7 Duo, even if the device has its own |
 | `kernel` 0001 | The touch firmware (`.ihex`) does not build with `O=`, which the Android build uses |
 | `kernel` 0002 | The original M10 defconfig builds no M10 DTB and has no eBPF |
 | `kernel` 0003 | Restores the stock minimum CPU frequency (546 MHz) |
 | `kernel` 0004 | Adds the hardware description and the configuration of the SM-M105F |
+| `kernel` 0005 | Adds ReSukiSU: hooks and options |
+| `kernel/KernelSU` | ReSukiSU does not build on this kernel, which has a newer `show_fdinfo` than its version number says |
 
 ## Main known risks
 
-- **Modem:** the RIL comes from the SM-J720F and was never tested with an M10 modem.
+- **Modem:** the stock 32-bit files run on LineageOS only in theory. All their symbols resolve, but no call was made.
 - **VoLTE** is not expected to work.
 - Every device is treated as **dual SIM**, so single-SIM units may misbehave.
 - `/data` is **not encrypted**.
@@ -234,7 +278,8 @@ You need Ubuntu, about 300 GB of free disk and 32 GB of RAM. The complete steps 
 Based on
 [`android_device_samsung_a6lte`](https://github.com/samsungexynos7870/android_device_samsung_a6lte)
 (Apache-2.0; `init/` is BSD-3-Clause), with the values of the stock M10 firmware. The Wi-Fi `.conf`
-files come from the firmware. The kernel patches are GPL-2.0.
+files come from the firmware. The kernel patches and
+ReSukiSU (kernel part) are GPL-2.0.
 
 ## AI disclosure
 

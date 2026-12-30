@@ -9,13 +9,14 @@ parties, not tested. **[H]** = hypothesis.
   and so does Google's [list of supported devices](https://storage.googleapis.com/play_public/supported_devices.csv). That is why the
   directories are `device/samsung/m10lte` and `vendor/samsung/m10lte`. The Android build uses this
   name, and OTA packages check it on the device.
-- **[C]** The SM-M105G fits the SM-M105M build. The SM-M105F needs its own kernel and sensors HAL.
+- **[C]** Every firmware variant has its own modem library, so each one has its own build. The SM-M105F also needs
+  its own kernel and sensors HAL.
 - **[H]** The SM-M105Y is treated like the SM-M105G. No firmware of it could be examined.
 - **[C]** I found no official LineageOS and no public tree specific to the SM-M105M.
 - **[C]** Unofficial LineageOS 22.2 exists for siblings with the same SoC (A6, A3 2017, J5 2017).
   I used the A6 one (`a6lte`) as the model.
 - **[C]** The biggest blocker is the size of the VENDOR partition (240 MiB). It is solved on paper, with
-  about 10 MB to spare.
+  about 19 MB to spare.
 
 ## 1.2 Official firmware
 
@@ -94,15 +95,28 @@ I did not assume so: I compared the latest firmware of each one with the SM-M105
 | Device tree (`dt.img`) | byte-identical | revisions 0-2 identical, **3 and up different** |
 | Kernel configuration (4,879 lines) | identical | 2 options differ |
 | Boot ramdisk | identical | identical |
-| The 20 blobs of the vendor tree | identical | 19 identical, **sensors HAL different** |
-| **RIL, GPS (`gpsd`, HAL), `mtu-conf.xml`** | **different** | **different** |
+| 42 shared blobs of the vendor tree (camera, Wi-Fi, `rild`, `cbd`, `libril`, GNSS service...) | identical | identical |
+| Sensors HAL | identical | **different** |
+| `libsec-ril.so`, `libsec-ril-dsds.so` | **different**, also between its two builds | **different** |
+| `gpsd`, GNSS HAL implementations | **different** | **different**, same as the SM-M105G |
+| `floating_feature.xml`, `mtu-conf.xml` | **different** | **different** |
+| `ca.pem` (GNSS), `plmn_se13.bin` | only Russia is different | identical |
 
 The SM-M105F has no TC3XXK grip sensor: neither its device tree nor its sensors HAL mention it, and its kernel has
 `CONFIG_SENSORS_TC3XXK_M10` off. `CONFIG_TYPEB_WATERPROOF_MODEL`, used by the USB detection driver, is off too.
 
 Its device trees declare the same chip, platform, subtype and revisions as the others, so one `dt.img` cannot hold
-both. That is why there is a separate `lineage_m10ltedd` build. The modem and GPS files of one model are not valid for
-another.
+both. That is why there is a separate kernel for the SM-M105F.
+
+The modem and GPS files of the common tree, compared with the SM-M105M [C]:
+
+| Files | Origin in the common tree | Compared with the SM-M105M |
+|---|---|---|
+| RIL (64-bit) | SM-J720F, `J720FDDS7CUL1` | the M10 one is 32-bit, another build |
+| `gpsd`, GNSS HALs and service | SM-A600FN | **byte-identical**. The SM-M105F and SM-M105G have an older `gpsd` |
+
+The first version of this tree said that the GPS files did not match any M10. That was wrong for the SM-M105M. Now
+every build uses the files of its own firmware.
 
 Hardware of the M, F and G: no fingerprint reader, NFC, gyroscope, compass, light sensor or step counter. Wi-Fi is
 2.4 GHz only (BCM43436L). Cameras: S5K3L2 (rear main), S5K5E9 (rear
@@ -116,7 +130,8 @@ ultrawide) and S5K5E9 (front), as declared in the stock device tree (`supported_
 | [samsungexynos7870/…universal7870-common](https://github.com/samsungexynos7870/android_device_samsung_universal7870-common) `lineage-22.2` | Apache-2.0 | base of the ROM | partition sizes |
 | [samsungexynos7870/…a6lte](https://github.com/samsungexynos7870/android_device_samsung_a6lte) | Apache-2.0 / BSD | model for this tree | fingerprint, NFC, FM, 5 GHz Wi-Fi, cs35l40 amplifier |
 | [samsungexynos7870/…kernel](https://github.com/samsungexynos7870/android_kernel_samsung_exynos7870) `lineage-22.2` | GPL-2.0 | kernel with eBPF; has the M10 DTS | M10 defconfig (redone in a patch) |
-| [samsungexynos7870/…vendor-common](https://github.com/samsungexynos7870/android_vendor_samsung_universal7870-common) | proprietary | GPU, DRM, `sec_tfa` audio (the one the M105M uses) | the RIL is from the SM-J720F |
+| [samsungexynos7870/…vendor-common](https://github.com/samsungexynos7870/android_vendor_samsung_universal7870-common) | proprietary | GPU, DRM, `sec_tfa` audio (the one the M105M uses) | the RIL is from the SM-J720F: not used here |
+| [Baka-SU/BakaSU](https://github.com/Baka-SU/BakaSU) (formerly ReSukiSU) | GPL-2.0 (`kernel/`) | root in both kernels | does not build on this kernel without a patch |
 | [slsi-linaro_exynos7870](https://github.com/samsungexynos7870/android_hardware_samsung_slsi-linaro_exynos7870) | Apache-2.0 | open source HALs | camera: does not know the S5K5E9 |
 | [Exynos7870-Revived-Beta/…m10lte](https://github.com/Exynos7870-Revived-Beta/android_device_samsung_m10lte) | Apache-2.0 | reference; TWRP kernel | see below |
 | [Repartitioner](https://github.com/Exynos7870-Revived-Beta/Exynos7870-Repartitioner) | Apache-2.0 | alternative partition plan | wipes all data |

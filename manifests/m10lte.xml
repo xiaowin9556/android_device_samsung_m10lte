@@ -21,6 +21,8 @@
 
     <!-- 8c235c38d24e1d677ffdbc93ec37f0a374c11a70, GPL-2.0 -->
     <project name="android_kernel_samsung_exynos7870" path="kernel/samsung/exynos7870" remote="exynos7870" revision="lineage-22.2" />
+    <!-- ReSukiSU, renamed to BakaSU. GPL-2.0. Its build needs the whole git history: no clone-depth -->
+    <project name="Baka-SU/BakaSU" path="kernel/samsung/exynos7870/KernelSU" remote="github" revision="177b01445693d697d8d0bfb03b9a07debbdd9053" upstream="main" />
 
     <!-- ef3178cb862f436e45967ac8b9c873a93e3cb2ff -->
     <project name="android_hardware_samsung_slsi-linaro_config" path="hardware/samsung_slsi-linaro/config" remote="exynos7870" revision="lineage-22.2" />

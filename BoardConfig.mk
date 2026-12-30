@@ -52,6 +52,9 @@ endif
 AB_OTA_UPDATER := false
 TARGET_OTA_ASSERT_DEVICE := m10lte,m10lteub,m10ltedd,m10ltedx,m10lteser
 
+# Refuse to install the build of another model
+TARGET_RELEASETOOLS_EXTENSIONS := $(DEVICE_PATH)
+
 # RIL
 SIM_COUNT := 2
 TARGET_SECRIL_VARIANT := samsung-exynos7870

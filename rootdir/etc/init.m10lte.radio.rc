@@ -1,0 +1,31 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# The M10 has its own 32-bit RIL and cbd. These services replace the ones of
+# universal7870-common, which start the 64-bit RIL of the J7 Duo. The options are
+# the same: no "onrestart restart cpboot-daemon", because it restarts the modem in
+# a loop.
+
+service cpboot-daemon /vendor/bin/cbd_m10lte -d -tss310 -bm -mm -P platform/13540000.dwmmc0/by-name/RADIO -n /mnt/vendor/efs
+    override
+    class main
+    user root
+    group radio cache inet misc audio sdcard_rw log sdcard_r shell system
+
+service ril-daemon /vendor/bin/hw/rild_m10lte -l /vendor/lib/libsec-ril.so
+    override
+    class main
+    user radio
+    group radio cache inet misc audio sdcard_r sdcard_rw log vpn system readproc wakelock
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW SYS_ADMIN CHOWN SYS_TIME
+    socket sap_uim_socket1 stream 660 bluetooth bluetooth
+
+service ril-daemon1 /vendor/bin/hw/rild_m10lte -c 2 -l /vendor/lib/libsec-ril-dsds.so
+    override
+    class main
+    user radio
+    group radio cache inet misc audio sdcard_r sdcard_rw log vpn system readproc wakelock
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW SYS_ADMIN CHOWN SYS_TIME

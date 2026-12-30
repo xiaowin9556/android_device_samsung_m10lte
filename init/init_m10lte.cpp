@@ -129,13 +129,5 @@ void vendor_load_properties()
         LOG(ERROR) << "Bootloader " << bootloader << " is not from a known Galaxy M10";
     }
 
-    /*
-     * The SM-M105F has no grip sensor and has its own sensors HAL. If the blob
-     * is not in the vendor image, libhardware falls back to the default one.
-     */
-    if (bootloader.find("M105F") == 0) {
-        property_override("ro.hardware.sensors", "m10ltedd");
-    }
-
     init_dsds();
 }

@@ -1,0 +1,18 @@
+# Files that depend on the model. extract-files.sh takes them from each firmware
+# and puts them in vendor/samsung/m10lte/<product name of that firmware>/
+
+# GNSS
+vendor/bin/hw/gpsd;DISABLE_DEPS
+vendor/etc/gnss/ca.pem
+-vendor/lib/hw/android.hardware.gnss@2.0-impl.so;DISABLE_DEPS
+-vendor/lib/hw/vendor.samsung.hardware.gnss@2.0-impl.so;DISABLE_DEPS
+
+# Radio
+vendor/etc/floating_feature.xml
+vendor/etc/mtu-conf.xml
+vendor/etc/plmn_se13.bin
+-vendor/lib/libsec-ril.so;DISABLE_DEPS
+-vendor/lib/libsec-ril-dsds.so;DISABLE_DEPS
+
+# Sensors - LIS2DS accelerometer, GP2AP110S proximity, TC3XXK grip (not on the SM-M105F)
+vendor/lib/hw/sensors.universal7870.so

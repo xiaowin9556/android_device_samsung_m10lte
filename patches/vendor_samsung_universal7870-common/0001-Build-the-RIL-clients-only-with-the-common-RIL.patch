@@ -1,0 +1,39 @@
+From 3ad5809a57247c96b471963710ae24a25bea1038 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:55:46 +0000
+Subject: [PATCH] Build the RIL clients only with the common RIL
+
+libaudio-ril and libvndsecril-client belong to the RIL. With
+TARGET_DEVICE_HAS_SEC_RIL := false the device provides its own ones, and
+libfloatingfeature, which the 64-bit client needs, is not there.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GGaQXhxBHZvgFCTkk941iX
+---
+ Android.mk | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/Android.mk b/Android.mk
+index 890deae..2b58f9d 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -69,6 +69,8 @@ LOCAL_AUDIO_VARIANT_DIR := sec_tfa
+ LOCAL_USE_J7DUOLTE_VNDSECRIL := true
+ endif
+ 
++# A device with its own RIL also has its own clients
++ifeq ($(TARGET_DEVICE_HAS_SEC_RIL),true)
+ include $(CLEAR_VARS)
+ LOCAL_MODULE := libaudio-ril
+ LOCAL_MODULE_OWNER := samsung
+@@ -94,6 +96,7 @@ LOCAL_MODULE_SUFFIX := .so
+ LOCAL_MODULE_CLASS := SHARED_LIBRARIES
+ LOCAL_SHARED_LIBRARIES := liblog libcutils libhardware_legacy libfloatingfeature libc++ libc libm libdl
+ include $(BUILD_PREBUILT)
++endif
+ 
+ ifeq ($(LOCAL_EXYNOS7870_AUDIO_GUARD),true)
+ 
+-- 
+2.43.0
+

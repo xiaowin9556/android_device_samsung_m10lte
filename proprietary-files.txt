@@ -1,6 +1,6 @@
 # Unpinned blobs from m10lteub-user 10 QP1A.190711.020 M105MUBSACWB1 release-keys (SM-M105M)
-# The SM-M105G firmware M105GDXSACWA1 and M105GPUSACVJ1 have the same files. In
-# M105FDDS5CWA1 only sensors.universal7870.so differs: see proprietary-files_m10ltedd.txt
+# These files are identical in M105FDDS5CWA1, M105GDXSACWA1 and M105GPUSACVJ1. The
+# ones that are not are in proprietary-files-variant.txt
 
 # Audio - mixer and TFA9896 gains
 vendor/etc/mixer_gains.xml
@@ -25,8 +25,36 @@ vendor/lib/libhwjpeg.so:vendor/lib/libhwjpeg_m10lte.so;FIX_SONAME;DISABLE_DEPS
 vendor/lib/libstainkiller.so
 vendor/lib/libuniplugin.so
 
-# Sensors - LIS2DS accelerometer, GP2AP110S proximity, TC3XXK grip
-vendor/lib/hw/sensors.universal7870.so
+# GNSS - service and its files. gpsd and the implementations depend on the model
+vendor/bin/hw/vendor.samsung.hardware.gnss@2.0-service;DISABLE_DEPS
+vendor/etc/gnss/gps.cfg
+vendor/etc/init/init.gps.rc
+vendor/etc/init/vendor.samsung.hardware.gnss@2.0-service.rc
+-vendor/lib/libwrappergps.so;DISABLE_DEPS
+-vendor/lib/vendor.samsung.hardware.gnss@2.0.so;DISABLE_DEPS
+
+# Radio - 32-bit, the M10 vendor has no 64-bit libraries. rild and
+# libril.so are renamed because hardware/ril builds modules with the same names,
+# and cbd because universal7870-common builds one from source. rootdir/etc/
+# init.m10lte.radio.rc starts the renamed ones. No deps: they are not all visible
+# to Soong. The complete set was checked with tools/elfdeps.py
+vendor/bin/cbd:vendor/bin/cbd_m10lte;DISABLE_DEPS
+vendor/bin/hw/rild:vendor/bin/hw/rild_m10lte;DISABLE_DEPS
+vendor/bin/secril_config_svc;DISABLE_DEPS
+vendor/etc/plmn_delta.bin
+vendor/etc/plmn_delta_attaio.bin
+vendor/etc/plmn_delta_hktw.bin
+vendor/etc/plmn_delta_usacdma.bin
+vendor/etc/plmn_delta_usagsm.bin
+-vendor/lib/libaudio-ril.so;DISABLE_DEPS
+-vendor/lib/libfloatingfeature.so;DISABLE_DEPS
+-vendor/lib/libril.so:vendor/lib/libril-samsung.so;FIX_SONAME;DISABLE_DEPS
+-vendor/lib/libsecnativefeature.so;DISABLE_DEPS
+-vendor/lib/libvndsecril-client.so;DISABLE_DEPS
+-vendor/lib/vendor.samsung.hardware.radio.bridge@2.0.so;DISABLE_DEPS
+-vendor/lib/vendor.samsung.hardware.radio.bridge@2.0_vendor.so;DISABLE_DEPS
+-vendor/lib/vendor.samsung.hardware.radio.channel@2.0_vendor.so;DISABLE_DEPS
+-vendor/lib/vendor.samsung.hardware.radio@2.0_vendor.so;DISABLE_DEPS
 
 # Wi-Fi - BCM43436L firmware and calibration
 vendor/etc/wifi/bcmdhd_apsta.bin_36

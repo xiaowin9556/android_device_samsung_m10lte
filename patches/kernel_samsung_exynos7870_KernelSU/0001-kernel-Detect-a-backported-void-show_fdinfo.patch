@@ -1,0 +1,48 @@
+From 6052d4774213c8538cabfd12b41bc8ea42261daa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:51:04 +0000
+Subject: [PATCH] kernel: Detect a backported void show_fdinfo
+
+Some 3.18 kernels already have the 3.19 prototype, so the file wrapper did
+not build.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GGaQXhxBHZvgFCTkk941iX
+---
+ kernel/infra/file_wrapper.c   | 2 +-
+ kernel/tools/kernel_compat.mk | 6 ++++++
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/kernel/infra/file_wrapper.c b/kernel/infra/file_wrapper.c
+index 70d999cd..0feaf669 100644
+--- a/kernel/infra/file_wrapper.c
++++ b/kernel/infra/file_wrapper.c
+@@ -334,7 +334,7 @@ static long ksu_wrapper_fallocate(struct file *fp, int mode, loff_t offset, loff
+     return -EINVAL;
+ }
+ 
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 19, 0)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 19, 0) || defined(KSU_COMPAT_SHOW_FDINFO_RETURNS_VOID)
+ static void ksu_wrapper_show_fdinfo(struct seq_file *m, struct file *f)
+ {
+     struct ksu_file_wrapper *data = f->private_data;
+diff --git a/kernel/tools/kernel_compat.mk b/kernel/tools/kernel_compat.mk
+index 356c8933..cd51a745 100644
+--- a/kernel/tools/kernel_compat.mk
++++ b/kernel/tools/kernel_compat.mk
+@@ -142,6 +142,12 @@ $(info -- $(REPO_NAME)/compat: iterate_dir found)
+ ccflags-y += -DKSU_HAS_ITERATE_DIR
+ endif
+ 
++# void show_fdinfo may be backported to 3.19-
++ifeq ($(shell grep -q "void (.show_fdinfo)" $(srctree)/include/linux/fs.h 2>/dev/null; echo $$?),0)
++$(info -- $(REPO_NAME)/compat: void show_fdinfo found)
++ccflags-y += -DKSU_COMPAT_SHOW_FDINFO_RETURNS_VOID
++endif
++
+ # UL, look for modern alloc_uid on include/linux/sched.h
+ ifeq ($(shell grep -q "alloc_uid.kuid_t" $(srctree)/include/linux/sched.c 2>/dev/null; echo $$?),0)
+ $(info -- $(REPO_NAME)/compat: modern alloc_Uid found)
+-- 
+2.43.0
+

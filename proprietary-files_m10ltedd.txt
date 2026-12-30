@@ -1,5 +1,0 @@
-# Unpinned blobs from m10ltedd-user 10 QP1A.190711.020 M105FDDS5CWA1 release-keys (SM-M105F)
-
-# Sensors - LIS2DS accelerometer, GP2AP110S proximity. Selected at boot through
-# ro.hardware.sensors, see init/init_m10lte.cpp
-vendor/lib/hw/sensors.universal7870.so:vendor/lib/hw/sensors.m10ltedd.so;FIX_SONAME

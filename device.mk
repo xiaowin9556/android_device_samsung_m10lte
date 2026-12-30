@@ -14,9 +14,10 @@ TARGET_DEVICE_HAS_OSS_AUDIO_HAL := false
 TARGET_DEVICE_HAS_TFA_AMP := true
 TARGET_DEVICE_TFA_MODEL := 9896
 
-# RIL and GNSS: family blobs, never tested on an M10 (see README.md)
-TARGET_DEVICE_HAS_SEC_RIL := true
-TARGET_DEVICE_HAS_SEC_GNSS := true
+# RIL and GNSS: use the ones of the M10 (vendor/samsung/m10lte) and not the ones of
+# universal7870-common, which come from the J7 Duo and the A6
+TARGET_DEVICE_HAS_SEC_RIL := false
+TARGET_DEVICE_HAS_SEC_GNSS := false
 
 # Use the open source samsung_slsi HALs
 TARGET_DEVICE_HAS_SAMSUNG_SLSI_EXYNOS7870 := false
@@ -65,6 +66,7 @@ PRODUCT_COPY_FILES += \
 
 # Ramdisk
 PRODUCT_PACKAGES += \
+    init.m10lte.radio.rc \
     mobicore.rc \
     wifi_device.rc
 

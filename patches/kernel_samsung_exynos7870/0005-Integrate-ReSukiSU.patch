@@ -1,0 +1,240 @@
+From 5b3009766954eadc96d3af0a188ce15f65617039 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:55:46 +0000
+Subject: [PATCH] Integrate ReSukiSU
+
+ReSukiSU, now called BakaSU, is a KernelSU fork that supports this kernel
+version. Add the manual hooks its documentation asks for, and enable it for
+the M10. The source goes in KernelSU/, see manifests/m10lte.xml in the device
+tree.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GGaQXhxBHZvgFCTkk941iX
+---
+ .../arm64/configs/exynos7870-m10lte_defconfig |  2 ++
+ .../configs/exynos7870-m10ltedd_defconfig     |  2 ++
+ drivers/Kconfig                               |  2 ++
+ drivers/Makefile                              |  3 ++
+ drivers/kernelsu                              |  1 +
+ fs/exec.c                                     | 28 ++++++++++++++++++-
+ fs/open.c                                     |  9 ++++++
+ fs/stat.c                                     | 23 +++++++++++++++
+ kernel/reboot.c                               |  9 ++++++
+ 9 files changed, 78 insertions(+), 1 deletion(-)
+ create mode 120000 drivers/kernelsu
+
+diff --git a/arch/arm64/configs/exynos7870-m10lte_defconfig b/arch/arm64/configs/exynos7870-m10lte_defconfig
+index e65da4f..5c46807 100644
+--- a/arch/arm64/configs/exynos7870-m10lte_defconfig
++++ b/arch/arm64/configs/exynos7870-m10lte_defconfig
+@@ -617,3 +617,5 @@ CONFIG_CRYPTO_SHA1_ARM64_CE=y
+ CONFIG_CRYPTO_SHA2_ARM64_CE=y
+ CONFIG_CRYPTO_AES_ARM64_CE=y
+ CONFIG_CRYPTO_AES_ARM64_CE_BLK=y
++CONFIG_KSU=y
++CONFIG_KSU_MANUAL_HOOK=y
+diff --git a/arch/arm64/configs/exynos7870-m10ltedd_defconfig b/arch/arm64/configs/exynos7870-m10ltedd_defconfig
+index dff7fb1..0712f49 100644
+--- a/arch/arm64/configs/exynos7870-m10ltedd_defconfig
++++ b/arch/arm64/configs/exynos7870-m10ltedd_defconfig
+@@ -617,3 +617,5 @@ CONFIG_CRYPTO_SHA1_ARM64_CE=y
+ CONFIG_CRYPTO_SHA2_ARM64_CE=y
+ CONFIG_CRYPTO_AES_ARM64_CE=y
+ CONFIG_CRYPTO_AES_ARM64_CE_BLK=y
++CONFIG_KSU=y
++CONFIG_KSU_MANUAL_HOOK=y
+diff --git a/drivers/Kconfig b/drivers/Kconfig
+index ffdefec..a6ecc73 100644
+--- a/drivers/Kconfig
++++ b/drivers/Kconfig
+@@ -218,4 +218,6 @@ source "drivers/five/Kconfig"
+ 
+ source "drivers/security/samsung/icdrv/Kconfig"
+ 
++source "drivers/kernelsu/Kconfig"
++
+ endmenu
+diff --git a/drivers/Makefile b/drivers/Makefile
+index 48e47a3..4c2973b 100644
+--- a/drivers/Makefile
++++ b/drivers/Makefile
+@@ -206,3 +206,6 @@ obj-$(CONFIG_SENSORS_SSP)	+= sensorhub/
+ #GPS
+ obj-$(CONFIG_GPS_BCMxxxxx)	+= gps/
+ obj-$(CONFIG_GPS_BCM4752)	+= gps/
++
++#KernelSU
++obj-$(CONFIG_KSU)		+= kernelsu/
+diff --git a/drivers/kernelsu b/drivers/kernelsu
+new file mode 120000
+index 0000000..9e51d0d
+--- /dev/null
++++ b/drivers/kernelsu
+@@ -0,0 +1 @@
++../KernelSU/kernel
+\ No newline at end of file
+diff --git a/fs/exec.c b/fs/exec.c
+index feac2b6..e1215da 100644
+--- a/fs/exec.c
++++ b/fs/exec.c
+@@ -1610,7 +1610,7 @@ static int exec_binprm(struct linux_binprm *bprm)
+ /*
+  * sys_execve() executes a new program.
+  */
+-static int do_execve_common(struct filename *filename,
++static int __do_execve_common(struct filename *filename,
+ 				struct user_arg_ptr argv,
+ 				struct user_arg_ptr envp)
+ {
+@@ -1738,6 +1738,32 @@ out_ret:
+ 	return retval;
+ }
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
++			       void *argv, void *envp, int *flags);
++extern int ksu_handle_post_execveat(int *fd, struct filename **filename_ptr,
++				    void *argv, void *envp, int *flags,
++				    int *retval);
++#endif
++
++static int do_execve_common(struct filename *filename,
++				struct user_arg_ptr argv,
++				struct user_arg_ptr envp)
++{
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	int fd = AT_FDCWD;
++	int flags = 0;
++	int retval;
++
++	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
++	retval = __do_execve_common(filename, argv, envp);
++	ksu_handle_post_execveat(&fd, &filename, &argv, &envp, &flags, &retval);
++	return retval;
++#else
++	return __do_execve_common(filename, argv, envp);
++#endif
++}
++
+ int do_execve(struct filename *filename,
+ 	const char __user *const __user *__argv,
+ 	const char __user *const __user *__envp)
+diff --git a/fs/open.c b/fs/open.c
+index 78c01d6..2f8e0e8 100644
+--- a/fs/open.c
++++ b/fs/open.c
+@@ -320,6 +320,11 @@ SYSCALL_DEFINE4(fallocate, int, fd, int, mode, loff_t, offset, loff_t, len)
+ 	return error;
+ }
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++extern int ksu_handle_faccessat(int *dfd, const char __user **filename_user,
++				int *mode, int *flags);
++#endif
++
+ /*
+  * access() needs to use the real uid/gid, not the effective uid/gid.
+  * We do this by temporarily clearing all FS-related capabilities and
+@@ -335,6 +340,10 @@ SYSCALL_DEFINE3(faccessat, int, dfd, const char __user *, filename, int, mode)
+ 	int res;
+ 	unsigned int lookup_flags = LOOKUP_FOLLOW;
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_faccessat(&dfd, &filename, &mode, NULL);
++#endif
++
+ 	if (mode & ~S_IRWXO)	/* where's F_OK, X_OK, W_OK, R_OK? */
+ 		return -EINVAL;
+ 
+diff --git a/fs/stat.c b/fs/stat.c
+index 444a1e5..0421573 100644
+--- a/fs/stat.c
++++ b/fs/stat.c
+@@ -353,6 +353,17 @@ SYSCALL_DEFINE2(newlstat, const char __user *, filename,
+ 	return cp_new_stat(&stat, statbuf);
+ }
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++extern int ksu_handle_stat(int *dfd, const char __user **filename_user,
++			   int *flags);
++extern void ksu_handle_newfstat_ret(unsigned int *fd,
++				    struct stat __user **statbuf_ptr);
++#if defined(__ARCH_WANT_STAT64) || defined(__ARCH_WANT_COMPAT_STAT64)
++extern void ksu_handle_fstat64_ret(unsigned long *fd,
++				   struct stat64 __user **statbuf_ptr);
++#endif
++#endif
++
+ #if !defined(__ARCH_WANT_STAT64) || defined(__ARCH_WANT_SYS_NEWFSTATAT)
+ SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
+ 		struct stat __user *, statbuf, int, flag)
+@@ -360,6 +371,9 @@ SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
+ 	struct kstat stat;
+ 	int error;
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_stat(&dfd, &filename, &flag);
++#endif
+ 	error = vfs_fstatat(dfd, filename, &stat, flag);
+ 	if (error)
+ 		return error;
+@@ -375,6 +389,9 @@ SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
+ 	if (!error)
+ 		error = cp_new_stat(&stat, statbuf);
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_newfstat_ret(&fd, &statbuf);
++#endif
+ 	return error;
+ }
+ 
+@@ -495,6 +512,9 @@ SYSCALL_DEFINE2(fstat64, unsigned long, fd, struct stat64 __user *, statbuf)
+ 	if (!error)
+ 		error = cp_new_stat64(&stat, statbuf);
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_fstat64_ret(&fd, &statbuf);
++#endif
+ 	return error;
+ }
+ 
+@@ -504,6 +524,9 @@ SYSCALL_DEFINE4(fstatat64, int, dfd, const char __user *, filename,
+ 	struct kstat stat;
+ 	int error;
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_stat(&dfd, &filename, &flag);
++#endif
+ 	error = vfs_fstatat(dfd, filename, &stat, flag);
+ 	if (error)
+ 		return error;
+diff --git a/kernel/reboot.c b/kernel/reboot.c
+index 0d2e440..329d1b2 100644
+--- a/kernel/reboot.c
++++ b/kernel/reboot.c
+@@ -282,6 +282,11 @@ EXPORT_SYMBOL_GPL(kernel_power_off);
+ 
+ static DEFINE_MUTEX(reboot_mutex);
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++extern int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd,
++				 void __user **arg);
++#endif
++
+ /*
+  * Reboot system call: for obvious reasons only root may call it,
+  * and even root needs to set up some magic numbers in the registers
+@@ -297,6 +302,10 @@ SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,
+ 	char buffer[256];
+ 	int ret = 0;
+ 
++#ifdef CONFIG_KSU_MANUAL_HOOK
++	ksu_handle_sys_reboot(magic1, magic2, cmd, &arg);
++#endif
++
+ 	/* We only trust the superuser with rebooting the system. */
+ 	if (!ns_capable(pid_ns->user_ns, CAP_SYS_BOOT))
+ 		return -EPERM;
+-- 
+2.43.0
+
